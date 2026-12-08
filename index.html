@@ -73,6 +73,7 @@ code{background:var(--bg);padding:2px 7px;border-radius:6px;font-weight:700;lett
 @media(max-width:1200px){.stack thead{display:none}.stack tr{display:block;border:1px solid var(--line);border-radius:11px;margin-bottom:10px;padding:6px}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:5px 8px;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left}}
 @media(max-width:640px){.profile-btn span:last-child{display:none}.form{grid-template-columns:minmax(0,1fr)}.filters>*{width:100%}.drop.right{position:fixed;top:60px;right:12px}}
 @media print{#sidebar,header,.filters,.actions,.tabs,.pager,#toasts{display:none!important}.main{margin:0}body{background:#fff}.stack thead{display:table-header-group}.stack tr{display:table-row}.stack td{display:table-cell;text-align:left}.stack td::before{content:none}}
+
 </style>
 </head>
 <body>
@@ -94,3520 +95,412 @@ code{background:var(--bg);padding:2px 7px;border-radius:6px;font-weight:700;lett
 <div id="modals"></div>
 <div id="toasts"></div>
 
+
+
+
+
+
 <script>
-/* Database & Seed Data Awal SYKLLM CBT */
+/* Data contoh. Ganti lapisan ini dengan pemanggilan API saat backend tersedia. */
 const KEY = 'sykllm-cbt-v1';
-
 function seed() {
-  const classes = [
-    'X-1',
-    'X-2',
-    'XI IPA 1',
-    'XI IPS 1',
-    'XII IPA 1'
-  ];
-
-  const names = [
-    'Ahmad Fauzan', 'Siti Nurhaliza', 'Budi Santoso',
-    'Dewi Lestari', 'Rizky Pratama', 'Nabila Putri',
-    'Fajar Nugroho', 'Intan Permata', 'Yoga Saputra',
-    'Aulia Rahma', 'Dimas Aditya', 'Citra Ayu',
-    'Bagas Wicaksono', 'Salsa Kirana', 'Hendra Wijaya',
-    'Maya Anggraini', 'Galih Ramadhan', 'Putri Wulandari',
-    'Arif Hidayat', 'Larasati Dewi'
-  ];
-
-  const students = names.map((n, i) => ({
-    id: 's' + (i + 1),
-    nama: n,
-    nis: String(2026001 + i),
-    kelas: classes[i % 5],
-    username: n.split(' ')[0].toLowerCase() + (i + 1),
-    status: i % 9 === 8 ? 'Nonaktif' : 'Aktif'
-  }));
-
-  const subjects = [
-    ['m1', 'MTK', 'Matematika', 'Bu Ratna S.'],
-    ['m2', 'BIN', 'Bahasa Indonesia', 'Pak Joko P.'],
-    ['m3', 'BIG', 'Bahasa Inggris', 'Ms. Anita'],
-    ['m4', 'FIS', 'Fisika', 'Pak Wahyu'],
-    ['m5', 'BIO', 'Biologi', 'Bu Sari']
-  ].map(a => ({
-    id: a[0],
-    kode: a[1],
-    nama: a[2],
-    guru: a[3]
-  }));
-
+  const classes = ['X-1','X-2','XI IPA 1','XI IPS 1','XII IPA 1'];
+  const names = ['Ahmad Fauzan','Siti Nurhaliza','Budi Santoso','Dewi Lestari','Rizky Pratama','Nabila Putri','Fajar Nugroho','Intan Permata','Yoga Saputra','Aulia Rahma','Dimas Aditya','Citra Ayu','Bagas Wicaksono','Salsa Kirana','Hendra Wijaya','Maya Anggraini','Galih Ramadhan','Putri Wulandari','Arif Hidayat','Larasati Dewi'];
+  const students = names.map((n,i)=>({id:'s'+(i+1),nama:n,nis:String(2026001+i),kelas:classes[i%5],username:n.split(' ')[0].toLowerCase()+(i+1),status:i%9===8?'Nonaktif':'Aktif'}));
+  const subjects = [['m1','MTK','Matematika','Bu Ratna S.'],['m2','BIN','Bahasa Indonesia','Pak Joko P.'],['m3','BIG','Bahasa Inggris','Ms. Anita'],['m4','FIS','Fisika','Pak Wahyu'],['m5','BIO','Biologi','Bu Sari']].map(a=>({id:a[0],kode:a[1],nama:a[2],guru:a[3]}));
   const raw = String.raw;
-
   const bank = {
-    m1: [
-      [raw`Hasil dari $\frac{3}{4} + \frac{1}{8}$ adalah …`, '7/8', '4/12', '1/2', '5/8', '3/32', 0],
-      [raw`Jika $x^2 = 49$ dan x > 0, maka nilai x adalah …`, '5', '6', '7', '8', '9', 2],
-      [raw`Nilai dari $\sqrt{144} - 2^3$ adalah …`, '2', '4', '6', '8', '10', 1],
-      ['Penyelesaian 2x + 6 = 20 adalah …', '5', '6', '7', '8', '13', 2],
-      [raw`Luas lingkaran berjari-jari 7 cm ($\pi \approx \frac{22}{7}$) adalah …`, '44 cm²', '154 cm²', '49 cm²', '308 cm²', '22 cm²', 1],
-      ['Suku ke-10 barisan 3, 7, 11, … adalah …', '35', '37', '39', '41', '43', 2]
-    ],
-    m2: [
-      ['Gagasan utama paragraf deduktif terletak di …', 'awal paragraf', 'akhir paragraf', 'tengah paragraf', 'setiap kalimat', 'judul', 0],
-      ['Antonim kata "optimis" adalah …', 'yakin', 'pesimis', 'realistis', 'antusias', 'ragu', 1],
-      ['Penulisan kata baku yang benar adalah …', 'apotik', 'aktifitas', 'nasihat', 'resiko', 'ijin', 2],
-      ['Teks yang bertujuan meyakinkan pembaca disebut …', 'narasi', 'deskripsi', 'persuasi', 'prosedur', 'anekdot', 2]
-    ],
-    m3: [
-      ['She ___ to school every day.', 'go', 'goes', 'going', 'gone', 'went', 1],
-      ['The past tense of "buy" is …', 'buyed', 'boughted', 'bought', 'buys', 'buying', 2],
-      ['Choose the synonym of "happy".', 'sad', 'angry', 'glad', 'tired', 'bored', 2],
-      ['I have lived here ___ 2020.', 'for', 'since', 'from', 'at', 'in', 1]
-    ],
-    m4: [
-      ['Satuan SI untuk gaya adalah …', 'Joule', 'Watt', 'Newton', 'Pascal', 'Volt', 2],
-      ['Rumus kecepatan yang tepat adalah …', raw`$v = \frac{s}{t}$`, raw`$v = s \times t$`, raw`$v = \frac{t}{s}$`, '$v = s + t$', '$v = t^2$', 0],
-      ['Benda 2 kg dipercepat 3 m/s². Gayanya …', '1,5 N', '5 N', '6 N', '9 N', '12 N', 2],
-      ['Energi kinetik dirumuskan …', '$mgh$', raw`$\frac{1}{2}mv^2$`, '$mv$', raw`$F \times s$`, raw`$\frac{m}{v}$`, 1]
-    ],
-    m5: [
-      ['Organel tempat fotosintesis adalah …', 'mitokondria', 'ribosom', 'kloroplas', 'nukleus', 'lisosom', 2],
-      ['Pembawa oksigen dalam darah adalah …', 'leukosit', 'trombosit', 'hemoglobin', 'plasma', 'fibrin', 2],
-      ['Tingkatan takson tertinggi pada pilihan berikut adalah …', 'Genus', 'Famili', 'Ordo', 'Kingdom', 'Spesies', 3]
-    ]
+    m1:[[raw`Hasil dari $\frac{3}{4} + \frac{1}{8}$ adalah …`,'7/8','4/12','1/2','5/8','3/32',0],[raw`Jika $x^2 = 49$ dan x > 0, maka nilai x adalah …`,'5','6','7','8','9',2],[raw`Nilai dari $\sqrt{144} - 2^3$ adalah …`,'2','4','6','8','10',1],['Penyelesaian 2x + 6 = 20 adalah …','5','6','7','8','13',2],[raw`Luas lingkaran berjari-jari 7 cm ($\pi \approx \frac{22}{7}$) adalah …`,'44 cm²','154 cm²','49 cm²','308 cm²','22 cm²',1],['Suku ke-10 barisan 3, 7, 11, … adalah …','35','37','39','41','43',2]],
+    m2:[['Gagasan utama paragraf deduktif terletak di …','awal paragraf','akhir paragraf','tengah paragraf','setiap kalimat','judul',0],['Antonim kata "optimis" adalah …','yakin','pesimis','realistis','antusias','ragu',1],['Penulisan kata baku yang benar adalah …','apotik','aktifitas','nasihat','resiko','ijin',2],['Teks yang bertujuan meyakinkan pembaca disebut …','narasi','deskripsi','persuasi','prosedur','anekdot',2]],
+    m3:[['She ___ to school every day.','go','goes','going','gone','went',1],['The past tense of "buy" is …','buyed','boughted','bought','buys','buying',2],['Choose the synonym of "happy".','sad','angry','glad','tired','bored',2],['I have lived here ___ 2020.','for','since','from','at','in',1]],
+    m4:[['Satuan SI untuk gaya adalah …','Joule','Watt','Newton','Pascal','Volt',2],['Rumus kecepatan yang tepat adalah …',raw`$v = \frac{s}{t}$`,raw`$v = s \times t$`,raw`$v = \frac{t}{s}$`,'$v = s + t$','$v = t^2$',0],['Benda 2 kg dipercepat 3 m/s². Gayanya …','1,5 N','5 N','6 N','9 N','12 N',2],['Energi kinetik dirumuskan …','$mgh$',raw`$\frac{1}{2}mv^2$`,'$mv$',raw`$F \times s$`,raw`$\frac{m}{v}$`,1]],
+    m5:[['Organel tempat fotosintesis adalah …','mitokondria','ribosom','kloroplas','nukleus','lisosom',2],['Pembawa oksigen dalam darah adalah …','leukosit','trombosit','hemoglobin','plasma','fibrin',2],['Tingkatan takson tertinggi pada pilihan berikut adalah …','Genus','Famili','Ordo','Kingdom','Spesies',3]]
   };
-
-  const lv = ['Mudah', 'Sedang', 'Sulit'];
-  const questions = [];
-
-  Object.entries(bank).forEach(([m, l]) => {
-    l.forEach((r, i) => {
-      questions.push({
-        id: m + 'q' + i,
-        mapel: m,
-        teks: r[0],
-        opsi: r.slice(1, 6),
-        kunci: r[6],
-        bahasan: 'Jawaban yang tepat adalah ' + 'ABCDE'[r[6]] + ': ' + r[r[6] + 1] + '.',
-        level: lv[i % 3],
-        gambar: ''
-      });
-    });
-  });
-
-  const ids = (m, n) =>
-    questions
-      .filter(q => q.mapel === m)
-      .slice(0, n)
-      .map(q => q.id);
-
-  const P = (id, nama, mapel, n, durasi, tanggal, jam, status, token, kelas) => ({
-    id,
-    nama,
-    mapel,
-    soal: ids(mapel, n),
-    durasi,
-    nilai: 100,
-    kkm: 75,
-    tanggal,
-    jam,
-    status,
-    token,
-    kelas,
-    siswa: []
-  });
-
-  const packages = [
-    P('p1', 'PAS Matematika — Paket A', 'm1', 5, 180, '2026-12-08', '13:00', 'Aktif', 'MTK7QK', ['X-1', 'X-2']),
-    P('p2', 'PAS Matematika — Paket B', 'm1', 4, 90, '2026-12-10', '07:30', 'Terjadwal', 'MTB2XP', ['XI IPA 1']),
-    P('p3', 'PAS Bahasa Indonesia', 'm2', 4, 60, '2026-12-02', '07:30', 'Selesai', '', ['X-1', 'X-2', 'XI IPS 1']),
-    P('p4', 'Ulangan Harian Bahasa Inggris', 'm3', 4, 45, '2026-12-01', '09:00', 'Selesai', '', ['XI IPA 1', 'XII IPA 1']),
-    P('p5', 'PAS Fisika', 'm4', 4, 75, '2026-12-11', '10:00', 'Draf', '', ['XII IPA 1'])
-  ];
-
-  const results = [];
-
-  packages
-    .filter(p => p.status === 'Selesai' || p.id === 'p1')
-    .forEach(p => {
-      students
-        .filter(s => p.kelas.includes(s.kelas) && s.status === 'Aktif')
-        .forEach((s, i) => {
-          const kunci = p.soal.map(
-            id => questions.find(q => q.id === id).kunci
-          );
-
-          const jawab = kunci.map((k, j) => {
-            const h = (i * 7 + j * 3 + p.id.charCodeAt(1)) % 10;
-            return h < 8 ? k : h === 9 ? null : (k + 1) % 5;
-          });
-
-          results.push({
-            id: p.id + s.id,
-            siswa: s.id,
-            paket: p.id,
-            tanggal: p.tanggal,
-            kunci,
-            soal: [...p.soal],
-            jawab
-          });
-        });
-    });
-
-  return {
-    students,
-    subjects,
-    questions,
-    packages,
-    results,
-    classes,
-    admin: {
-      nama: 'Administrator Sekolah',
-      email: 'admin@sykllm.sch.id',
-      jabatan: 'Super Admin',
-      telp: '0812-3456-7890',
-      passChanged: 'Belum pernah'
-    },
-    settings: {
-      namaSistem: 'SYKLLM CBT',
-      sekolah: 'Portal Administrator',
-      tahun: '2026/2027',
-      semester: 'Ganjil',
-      durasi: 90,
-      kkm: 75,
-      acakSoal: true,
-      acakOpsi: true,
-      tampilNilai: false,
-      tokenWajib: true,
-      sesiTunggal: true,
-      batasLogin: 5,
-      timeout: 30,
-      minPass: 8,
-      notifEmail: true,
-      bahasa: 'Indonesia'
-    },
-    notif: [
-      { t: 'Ujian PAS Matematika — Paket A berstatus Aktif', h: '#/jadwal', baca: false },
-      { t: 'Hasil PAS Bahasa Indonesia tersedia', h: '#/hasil', baca: false },
-      { t: 'Paket PAS Fisika masih berstatus Draf', h: '#/paket', baca: false }
-    ]
-  };
+  const lv=['Mudah','Sedang','Sulit'], questions=[];
+  Object.entries(bank).forEach(([m,l])=>l.forEach((r,i)=>questions.push({id:m+'q'+i,mapel:m,teks:r[0],opsi:r.slice(1,6),kunci:r[6],bahasan:'Jawaban yang tepat adalah '+'ABCDE'[r[6]]+': '+r[r[6]+1]+'.',level:lv[i%3],gambar:''})));
+  const ids=(m,n)=>questions.filter(q=>q.mapel===m).slice(0,n).map(q=>q.id);
+  const P=(id,nama,mapel,n,durasi,tanggal,jam,status,token,kelas)=>({id,nama,mapel,soal:ids(mapel,n),durasi,nilai:100,kkm:75,tanggal,jam,status,token,kelas,siswa:[]});
+  const packages=[
+    P('p1','PAS Matematika — Paket A','m1',5,180,'2026-12-05','13:00','Aktif','MTK7QK',['X-1','X-2']),
+    P('p2','PAS Matematika — Paket B','m1',4,90,'2026-12-08','07:30','Terjadwal','MTB2XP',['XI IPA 1']),
+    P('p3','PAS Bahasa Indonesia','m2',4,60,'2026-12-02','07:30','Selesai','BIN4RT',['X-1','X-2','XI IPS 1']),
+    P('p4','Ulangan Harian Bahasa Inggris','m3',4,45,'2026-12-01','09:00','Selesai','',['XI IPA 1','XII IPA 1']),
+    P('p5','PAS Fisika','m4',4,75,'2026-12-09','10:00','Draf','',['XII IPA 1'])];
+  const results=[];
+  packages.filter(p=>p.status==='Selesai'||p.id==='p1').forEach(p=>students.filter(s=>p.kelas.includes(s.kelas)&&s.status==='Aktif').forEach((s,i)=>{
+    const kunci=p.soal.map(id=>questions.find(q=>q.id===id).kunci);
+    const jawab=kunci.map((k,j)=>{const h=(i*7+j*3+p.id.charCodeAt(1))%10;return h<8?k:h===9?null:(k+1)%5});
+    results.push({id:p.id+s.id,siswa:s.id,paket:p.id,tanggal:p.tanggal,kunci,soal:[...p.soal],jawab});
+  }));
+  const guru=[
+    {id:'g1',nama:'Drs. Hendra Kusuma, M.Pd.',nip:'197405122000121003',username:'hendra',email:'hendra.kusuma@sykllm.sch.id',mapel:'Matematika',status:'Aktif',foto:''},
+    {id:'g2',nama:'Sri Wahyuni, S.Pd.',nip:'198003212005012006',username:'sriw',email:'sri.wahyuni@sykllm.sch.id',mapel:'Bahasa Indonesia',status:'Aktif',foto:''},
+    {id:'g3',nama:'Agus Prasetyo, S.Si.',nip:'198511302010011004',username:'agusp',email:'agus.prasetyo@sykllm.sch.id',mapel:'Fisika',status:'Aktif',foto:''},
+    {id:'g4',nama:'Rina Marlina, S.Pd.',nip:'199002142015022002',username:'rinam',email:'rina.marlina@sykllm.sch.id',mapel:'Bahasa Inggris',status:'Nonaktif',foto:''}];
+  const tugas=[['t1','g1','p1','X-1'],['t2','g1','p3','X-1'],['t9','g1','p4','XI IPA 1'],['t3','g2','p1','X-2'],['t5','g2','p3','X-2'],['t4','g2','p2','XI IPA 1'],['t6','g3','p4','XII IPA 1'],['t7','g3','p5','XII IPA 1'],['t8','g3','p3','XI IPS 1']].map(a=>({id:a[0],guru:a[1],paket:a[2],kelas:a[3]}));
+  return {students,subjects,questions,packages,results,classes,guru,tugas,
+    admin:{nama:'Administrator Sekolah',email:'admin@sykllm.sch.id',jabatan:'Super Admin',telp:'0812-3456-7890',passChanged:'Belum pernah'},
+    settings:{namaSistem:'SYKLLM CBT',sekolah:'Portal Administrator',tahun:'2026/2027',semester:'Ganjil',durasi:90,kkm:75,acakSoal:true,acakOpsi:true,tampilNilai:false,tokenWajib:true,sesiTunggal:true,batasLogin:5,timeout:30,minPass:8,notifEmail:true,bahasa:'Indonesia',aturanKunci:'Dijeda'},
+    notif:[{t:'Ujian PAS Matematika — Paket A berstatus Aktif',h:'#/jadwal',baca:false},{t:'Hasil PAS Bahasa Indonesia tersedia',h:'#/hasil',baca:false},{t:'Paket PAS Fisika masih berstatus Draf',h:'#/paket',baca:false}]};
 }
-
 let DB;
+try { DB = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!DB) DB = seed();
+if (!Array.isArray(DB.tugas)) DB.tugas = [];
+if (!Array.isArray(DB.guru)) DB.guru = [];
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast('Penyimpanan browser penuh/tidak tersedia; perubahan hanya sementara.',true);return false} }
 
-try {
-  DB = JSON.parse(localStorage.getItem(KEY));
-} catch (e) {
-  DB = null;
-}
-
-const isEmptyDb = d =>
-  !d ||
-  typeof d !== 'object' ||
-  (!d.students?.length && !d.subjects?.length && !d.packages?.length && !d.questions?.length);
-
-if (isEmptyDb(DB)) {
-  DB = seed();
-  try {
-    localStorage.setItem(KEY, JSON.stringify(DB));
-  } catch (e) {}
-}
-
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(DB));
-    return true;
-  } catch (e) {
-    toast('Penyimpanan browser penuh/tidak tersedia; perubahan hanya sementara.', true);
-    return false;
-  }
-}
-
-/* =====================================================
-   KOMPONEN BERSAMA CBT SYKLLM
-   Ikon, tabel, modal, formulir, validasi, dan utilitas
-===================================================== */
-
-/* =========================
-   1. DOM SELECTOR
-========================= */
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-
-/* =========================
-   2. UTILITAS DASAR
-========================= */
-const esc = v =>
-  String(v ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-
-const uid = () =>
-  Date.now().toString(36) +
-  Math.random().toString(36).slice(2, 6);
-
-/* =========================
-   3. DAFTAR IKON
-========================= */
-const ICONS = {
-  home: 'M3 11l9-8 9 8M5 10v10h14V10',
-  users: 'M16 20v-2a4 4 0 00-8 0v2M12 10a3 3 0 100-6 3 3 0 000 6M22 20v-2a4 4 0 00-3-3.9',
-  book: 'M4 19V5a2 2 0 012-2h14v16H6a2 2 0 000 4h14',
-  bank: 'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',
-  pack: 'M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8',
-  cal: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
-  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-  file: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
-  gear: 'M12 15a3 3 0 100-6 3 3 0 000 6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
-  user: 'M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-7 16-7 16 0',
-  menu: 'M4 6h16M4 12h16M4 18h16',
-  bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4',
-  search: 'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-5-5',
-  plus: 'M12 5v14M5 12h14',
-  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
-  trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
-  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 15a3 3 0 100-6 3 3 0 000 6',
-  key: 'M8 19a4 4 0 100-8 4 4 0 000 8M11 12l9-9M16 7l3 3',
-  refresh: 'M20 11a8 8 0 10-2 6M20 4v7h-7',
-  copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
-  power: 'M12 3v9M7 6a8 8 0 1010 0',
-  down: 'M12 3v12M7 11l5 5 5-5M4 21h16'
-};
-
-/* =========================
-   4. IKON DAN TOMBOL
-========================= */
-const icon = n => {
-  const path = ICONS[n] || '';
-  return `<svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="${path}"/>
-  </svg>`;
-};
-
-const btn = (act, label, ic, cls = '', id = '') =>
-  `<button type="button"
-    class="btn ${esc(cls)}"
-    data-act="${esc(act)}"
-    data-id="${esc(id)}">
-    ${ic ? icon(ic) : ''}
-    ${label}
-  </button>`;
-
-const ib = (act, id, ic, title, cls = '') =>
-  `<button type="button"
-    class="btn sm ${esc(cls)}"
-    data-act="${esc(act)}"
-    data-id="${esc(id)}"
-    title="${esc(title)}"
-    aria-label="${esc(title)}">
-    ${icon(ic)}
-  </button>`;
-
-/* =========================
-   5. BADGE STATUS
-========================= */
-const badge = s => {
-  const colors = {
-    Aktif: 'green',
-    Selesai: 'gray',
-    Draf: 'amber',
-    Nonaktif: 'red',
-    Mudah: 'green',
-    Sedang: 'amber',
-    Sulit: 'red',
-    Lulus: 'green',
-    Remedial: 'red'
-  };
-
-  return `<span class="badge ${colors[s] || ''}">
-    ${esc(s)}
-  </span>`;
-};
-
-/* =========================
-   6. HEADER HALAMAN
-========================= */
-const head = (t, d, a = '') =>
-  `<div class="page-head">
-    <div>
-      <h1>${t}</h1>
-      <p>${d}</p>
-    </div>
-    <div class="actions">${a}</div>
-  </div>`;
-
-/* =========================
-   7. PENCARIAN DATA
-========================= */
-const subj = id =>
-  DB.subjects.find(x => x.id === id) ||
-  { nama: '-', kode: '-' };
-
-const pkg = id =>
-  DB.packages.find(x => x.id === id);
-
-const stu = id =>
-  DB.students.find(x => x.id === id);
-
-/* =========================
-   8. FORMAT TANGGAL
-========================= */
-const fdate = d =>
-  d
-    ? new Date(d + 'T00:00').toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
-      })
-    : '-';
-
-/* =========================
-   9. OPTION SELECT
-========================= */
-const opt = (list, sel, all) => {
-  const first = all !== undefined
-    ? `<option value="">${esc(all)}</option>`
-    : '';
-
-  return first + list.map(o => {
-    const [v, l] = Array.isArray(o) ? o : [o, o];
-
-    return `<option value="${esc(v)}"
-      ${String(v) === String(sel) ? 'selected' : ''}>
-      ${esc(l)}
-    </option>`;
-  }).join('');
-};
-
-const mapelOpt = () =>
-  DB.subjects.map(s => [s.id, s.nama]);
-
-/* =========================
-   10. FORMAT RUMUS MATEMATIKA
-========================= */
-function math(text) {
-  return esc(text).replace(/\$([^$]+)\$/g, (_, formula) => {
-    const sym = {
-      times: '×',
-      div: '÷',
-      pi: 'π',
-      approx: '≈',
-      le: '≤',
-      ge: '≥',
-      neq: '≠',
-      pm: '±',
-      alpha: 'α',
-      beta: 'β',
-      theta: 'θ',
-      Delta: 'Δ',
-      sum: '∑',
-      int: '∫',
-      infty: '∞',
-      cdot: '·'
-    };
-
-    let f = formula;
-
-    for (let i = 0; i < 4; i++) {
-      f = f
-        .replace(/\^(\{([^{}]*)\}|(\w))/g,
-          (_, a, b, c) => `<sup>${b ?? c}</sup>`)
-        .replace(/_(\{([^{}]*)\}|(\w))/g,
-          (_, a, b, c) => `<sub>${b ?? c}</sub>`)
-        .replace(
-          /\\frac\{([^{}]*)\}\{([^{}]*)\}/g,
-          '<span class="frac"><span>$1</span><span>$2</span></span>'
-        )
-        .replace(
-          /\\sqrt\{([^{}]*)\}/g,
-          '√<span class="sqrt">$1</span>'
-        );
-    }
-
-    f = f.replace(/\\([a-zA-Z]+)/g, (_, k) => sym[k] || '\\' + k);
-
-    return '<i>' + f + '</i>';
+;
+/* Komponen bersama: ikon, tabel, modal, formulir, util. */
+const $ = (s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ICONS = {home:'M3 11l9-8 9 8M5 10v10h14V10',users:'M16 20v-2a4 4 0 00-8 0v2M12 10a3 3 0 100-6 3 3 0 000 6M22 20v-2a4 4 0 00-3-3.9',book:'M4 19V5a2 2 0 012-2h14v16H6a2 2 0 000 4h14',bank:'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',pack:'M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8',cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',file:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',gear:'M12 15a3 3 0 100-6 3 3 0 000 6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',user:'M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-7 16-7 16 0',menu:'M4 6h16M4 12h16M4 18h16',bell:'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4',search:'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-5-5',plus:'M12 5v14M5 12h14',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 15a3 3 0 100-6 3 3 0 000 6',key:'M8 19a4 4 0 100-8 4 4 0 000 8M11 12l9-9M16 7l3 3',refresh:'M20 11a8 8 0 10-2 6M20 4v7h-7',copy:'M8 8h12v12H8zM16 8V4H4v12h4',power:'M12 3v9M7 6a8 8 0 1010 0',down:'M12 3v12M7 11l5 5 5-5M4 21h16'};
+const icon = n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+const btn=(act,label,ic,cls='',id='')=>`<button type="button" class="btn ${cls}" data-act="${act}" data-id="${esc(id)}">${ic?icon(ic):''}${label}</button>`;
+const ib=(act,id,ic,title,cls='')=>`<button type="button" class="btn sm ${cls}" data-act="${act}" data-id="${esc(id)}" title="${title}" aria-label="${title}">${icon(ic)}</button>`;
+const badge=s=>`<span class="badge ${({Aktif:'green',Selesai:'gray',Draf:'amber',Nonaktif:'red',Mudah:'green',Sedang:'amber',Sulit:'red',Lulus:'green',Remedial:'red'})[s]||''}">${esc(s)}</span>`;
+const head=(t,d,a='')=>`<div class="page-head"><div><h1>${t}</h1><p>${d}</p></div><div class="actions">${a}</div></div>`;
+const subj=id=>DB.subjects.find(x=>x.id===id)||{nama:'-',kode:'-'};
+const pkg=id=>DB.packages.find(x=>x.id===id);
+const stu=id=>DB.students.find(x=>x.id===id);
+const fdate=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
+const opt=(list,sel,all)=>(all!==undefined?`<option value="">${all}</option>`:'')+list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${String(v)===String(sel)?'selected':''}>${esc(l)}</option>`}).join('');
+const mapelOpt=()=>DB.subjects.map(s=>[s.id,s.nama]);
+/* Rumus sederhana di antara tanda $...$ : \frac{a}{b}, \sqrt{x}, x^2, a_1, simbol */
+function math(text){
+  return esc(text).replace(/\$([^$]+)\$/g,(_,f)=>{
+    const sym={times:'×',div:'÷',pi:'π',approx:'≈',le:'≤',ge:'≥',neq:'≠',pm:'±',alpha:'α',beta:'β',theta:'θ',Delta:'Δ',sum:'∑',int:'∫',infty:'∞',cdot:'·'};
+    for(let i=0;i<4;i++) f=f.replace(/\^(\{([^{}]*)\}|(\w))/g,(m,a,b,c)=>`<sup>${b??c}</sup>`).replace(/_(\{([^{}]*)\}|(\w))/g,(m,a,b,c)=>`<sub>${b??c}</sub>`).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'<span class="frac"><span>$1</span><span>$2</span></span>').replace(/\\sqrt\{([^{}]*)\}/g,'√<span class="sqrt">$1</span>');
+    return '<i>'+f.replace(/\\([a-zA-Z]+)/g,(m,k)=>sym[k]||m)+'</i>';
   });
 }
-
-/* =========================
-   11. NOTIFIKASI TOAST
-========================= */
-function toast(msg, bad = false) {
-  const container = $('#toasts');
-  if (!container) return;
-
-  const t = document.createElement('div');
-
-  t.className = 'toast' + (bad ? ' bad' : '');
-  t.setAttribute('role', 'status');
-  t.textContent = msg;
-
-  container.append(t);
-
-  setTimeout(() => t.remove(), 3500);
-}
-
-/* =========================
-   12. MODAL
-========================= */
-function closeModal() {
-  const container = $('#modals');
-  if (container) container.innerHTML = '';
-}
-
-function modal(title, body, {
-  ok,
-  onOk,
-  wide,
-  danger
-} = {}) {
-  const container = $('#modals');
-  if (!container) return null;
-
-  container.innerHTML = `
-    <div class="modal-bg">
-      <div class="modal ${wide ? 'wide' : ''}"
-        role="dialog"
-        aria-modal="true">
-
-        <form novalidate>
-          <div class="modal-head">
-            <h3>${title}</h3>
-            <button type="button"
-              class="btn sm"
-              data-close
-              aria-label="Tutup">✕</button>
-          </div>
-
-          <div class="modal-body">${body}</div>
-
-          <div class="modal-foot">
-            <button type="button" class="btn" data-close>
-              ${ok ? 'Batal' : 'Tutup'}
-            </button>
-
-            ${ok ? `
-              <button type="submit"
-                class="btn ${danger ? 'danger' : 'primary'}">
-                ${ok}
-              </button>
-            ` : ''}
-          </div>
-        </form>
-      </div>
-    </div>
-  `;
-
-  const f = $('#modals form');
-
-  f.onsubmit = e => {
-    e.preventDefault();
-
-    if (!onOk || onOk(f) !== false) {
-      if (f.isConnected) closeModal();
-    }
-  };
-
-  $$('[data-close]', f).forEach(b => {
-    b.onclick = closeModal;
-  });
-
-  const first = f.querySelector(
-    '.modal-body input, .modal-body select, .modal-body textarea'
-  );
-
-  (first || f.querySelector('[data-close]'))?.focus();
-
+function toast(msg,bad){const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.setAttribute('role','status');t.textContent=msg;$('#toasts').append(t);setTimeout(()=>t.remove(),3500)}
+function closeModal(){$('#modals').innerHTML=''}
+function modal(title,body,{ok,onOk,wide,danger}={}){
+  $('#modals').innerHTML=`<div class="modal-bg"><div class="modal ${wide?'wide':''}" role="dialog" aria-modal="true"><form novalidate><div class="modal-head"><h3>${title}</h3><button type="button" class="btn sm" data-close aria-label="Tutup">✕</button></div><div class="modal-body">${body}</div><div class="modal-foot"><button type="button" class="btn" data-close>${ok?'Batal':'Tutup'}</button>${ok?`<button class="btn ${danger?'danger':'primary'}">${ok}</button>`:''}</div></form></div></div>`;
+  const f=$('#modals form');
+  f.onsubmit=e=>{e.preventDefault();if(!onOk||onOk(f)!==false){if(f.isConnected)closeModal()}};
+  $$('[data-close]',f).forEach(b=>b.onclick=closeModal);
+  (f.querySelector('.modal-body input,.modal-body select,.modal-body textarea')||f.querySelector('[data-close]')).focus();
   return f;
 }
-
-/* =========================
-   13. KONFIRMASI
-========================= */
-const confirmBox = (
-  msg,
-  fn,
-  label = 'Ya, hapus'
-) => modal(
-  'Konfirmasi',
-  `<p>${msg}</p>`,
-  {
-    ok: label,
-    danger: true,
-    onOk: fn
-  }
-);
-
-/* =========================
-   14. FORM FIELD
-========================= */
-function field(name, label, value = '', o = {}) {
-  const req = o.required === false ? '' : 'data-req';
-  const safeName = esc(name);
-
+const confirmBox=(msg,fn,label='Ya, hapus')=>modal('Konfirmasi',`<p>${msg}</p>`,{ok:label,danger:true,onOk:fn});
+function field(name,label,value='',o={}){
+  const req=o.required===false?'':'data-req';
   let c;
-
-  if (o.type === 'select') {
-    c = `
-      <select name="${safeName}" ${req}>
-        ${opt(o.options || [], value, o.blank)}
-      </select>
-    `;
-  } else if (o.type === 'textarea') {
-    c = `
-      <textarea name="${safeName}"
-        rows="${o.rows || 3}"
-        ${req}>${esc(value)}</textarea>
-    `;
-  } else {
-    c = `
-      <input
-        name="${safeName}"
-        type="${esc(o.type || 'text')}"
-        value="${esc(value)}"
-        ${req}
-        ${o.attr || ''}>
-    `;
-  }
-
-  return `
-    <div class="field ${o.full ? 'full' : ''}">
-      <label>${label}</label>
-      ${c}
-      ${o.hint ? `<span class="hint">${o.hint}</span>` : ''}
-    </div>
-  `;
+  if(o.type==='select')c=`<select name="${name}" ${req}>${opt(o.options,value,o.blank)}</select>`;
+  else if(o.type==='textarea')c=`<textarea name="${name}" rows="${o.rows||3}" ${req}>${esc(value)}</textarea>`;
+  else c=`<input name="${name}" type="${o.type||'text'}" value="${esc(value)}" ${req} ${o.attr||''}>`;
+  return `<div class="field ${o.full?'full':''}"><label>${label}</label>${c}${o.hint?`<span class="hint">${o.hint}</span>`:''}</div>`;
 }
-
-/* =========================
-   15. VALIDASI ERROR
-========================= */
-function fail(f, name, msg) {
-  const el = f.elements.namedItem(name);
-  const wrapper = el?.closest('.field');
-
-  if (!wrapper) return false;
-
-  wrapper.classList.add('invalid');
-
-  const error = document.createElement('span');
-  error.className = 'err';
-  error.textContent = msg;
-
-  wrapper.append(error);
-  wrapper.scrollIntoView({ block: 'nearest' });
-
-  return false;
-}
-
-/* =========================
-   16. MEMBACA FORM
-========================= */
-function read(f) {
-  $$('.err', f).forEach(e => e.remove());
-
-  $$('.invalid', f).forEach(e => {
-    e.classList.remove('invalid');
+function fail(f,name,msg){const w=f.elements.namedItem(name).closest('.field');w.classList.add('invalid');w.insertAdjacentHTML('beforeend',`<span class="err">${msg}</span>`);w.scrollIntoView({block:'nearest'});return false}
+/* Validasi wajib + angka; mengembalikan objek nilai atau null */
+function read(f){
+  $$('.err',f).forEach(e=>e.remove());$$('.invalid',f).forEach(e=>e.classList.remove('invalid'));
+  let ok=true;const v={};
+  $$('input[name],select[name],textarea[name]',f).forEach(el=>{
+    if(el.type==='checkbox'||el.type==='file')return;
+    const x=el.value.trim();v[el.name]=el.type==='password'?el.value:x;
+    let m='';
+    if(el.hasAttribute('data-req')&&!x)m='Wajib diisi';
+    else if(x&&el.type==='email'&&!/^\S+@\S+\.\S+$/.test(x))m='Format email tidak valid';
+    else if(el.type==='number'&&x){if(el.min&&+x<+el.min)m='Minimal '+el.min;else if(el.max&&+x>+el.max)m='Maksimal '+el.max;else v[el.name]=+x}
+    if(m){ok=false;fail(f,el.name,m)}
   });
-
-  let ok = true;
-  const v = {};
-
-  $$('input[name], select[name], textarea[name]', f)
-    .forEach(el => {
-      if (el.type === 'checkbox' || el.type === 'file') {
-        return;
-      }
-
-      const x = el.value.trim();
-
-      v[el.name] = el.type === 'password'
-        ? el.value
-        : x;
-
-      let m = '';
-
-      if (el.hasAttribute('data-req') && !x) {
-        m = 'Wajib diisi';
-      } else if (
-        x &&
-        el.type === 'email' &&
-        !/^\S+@\S+\.\S+$/.test(x)
-      ) {
-        m = 'Format email tidak valid';
-      } else if (x && el.type === 'number') {
-        const num = Number(x);
-
-        if (!Number.isFinite(num)) {
-          m = 'Masukkan angka yang valid';
-        } else if (
-          el.min !== '' &&
-          num < Number(el.min)
-        ) {
-          m = 'Minimal ' + el.min;
-        } else if (
-          el.max !== '' &&
-          num > Number(el.max)
-        ) {
-          m = 'Maksimal ' + el.max;
-        } else {
-          v[el.name] = num;
-        }
-      }
-
-      if (m) {
-        ok = false;
-        fail(f, el.name, m);
-      }
-    });
-
-  if (!ok) {
-    toast('Periksa kembali isian formulir.', true);
-  }
-
-  return ok ? v : null;
+  if(!ok)toast('Periksa kembali isian formulir.',true);
+  return ok?v:null;
 }
-
-/* =========================
-   17. TABEL DAN PAGINASI
-========================= */
-const pages = {};
-
-function table(key, cols, rows, per = 8) {
-  if (!rows.length) {
-    return '<div class="empty">Tidak ada data yang cocok.</div>';
-  }
-
-  const n = Math.ceil(rows.length / per);
-  const p = Math.min(pages[key] || 1, n);
-
-  pages[key] = p;
-
-  return `
-    <div class="table-wrap">
-      <table class="stack">
-        <thead>
-          <tr>
-            ${cols.map(c => `<th>${c}</th>`).join('')}
-          </tr>
-        </thead>
-
-        <tbody>
-          ${rows
-            .slice((p - 1) * per, p * per)
-            .map(r => `
-              <tr>
-                ${r.map((c, i) => `
-                  <td data-l="${esc(cols[i] || '')}">
-                    <div>${c}</div>
-                  </td>
-                `).join('')}
-              </tr>
-            `).join('')}
-        </tbody>
-      </table>
-    </div>
-
-    <div class="pager">
-      <span>${rows.length} data · halaman ${p}/${n}</span>
-
-      <span class="actions">
-        <button class="btn sm"
-          data-page="${esc(key)}"
-          data-to="${p - 1}"
-          ${p < 2 ? 'disabled' : ''}>
-          ‹ Sebelumnya
-        </button>
-
-        <button class="btn sm"
-          data-page="${esc(key)}"
-          data-to="${p + 1}"
-          ${p >= n ? 'disabled' : ''}>
-          Berikutnya ›
-        </button>
-      </span>
-    </div>
-  `;
+/* Tabel dengan paginasi */
+const pages={};
+function table(key,cols,rows,per=8){
+  if(!rows.length)return'<div class="empty">Tidak ada data yang cocok.</div>';
+  const n=Math.ceil(rows.length/per),p=Math.min(pages[key]||1,n);pages[key]=p;
+  return `<div class="table-wrap"><table class="stack"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.slice((p-1)*per,p*per).map(r=>`<tr>${r.map((c,i)=>`<td data-l="${cols[i]}"><div>${c}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="pager"><span>${rows.length} data · halaman ${p}/${n}</span><span class="actions"><button class="btn sm" data-page="${key}" data-to="${p-1}" ${p<2?'disabled':''}>‹ Sebelumnya</button><button class="btn sm" data-page="${key}" data-to="${p+1}" ${p>=n?'disabled':''}>Berikutnya ›</button></span></div>`;
 }
-
-/* =========================
-   18. FILTER
-========================= */
-const F = {};
-
-const fsel = (k, list, all) => `
-  <select data-f="${esc(k)}" aria-label="${esc(all)}">
-    ${opt(list, F[k], all)}
-  </select>
-`;
-
-const fsearch = (k, ph) => `
-  <input type="search"
-    data-f="${esc(k)}"
-    placeholder="${esc(ph)}"
-    aria-label="${esc(ph)}"
-    value="${esc(F[k] || '')}">
-`;
-
-const fdateIn = (k, label) => `
-  <input type="date"
-    data-f="${esc(k)}"
-    value="${esc(F[k] || '')}"
-    aria-label="${esc(label)}"
-    title="${esc(label)}">
-`;
-
-const match = (k, ...vals) =>
-  !F[k] ||
-  vals.join(' ').toLowerCase().includes(
-    String(F[k]).toLowerCase()
-  );
-
-const eq = (k, v) =>
-  !F[k] || F[k] === v;
-
-/* =========================
-   19. EKSPOR CSV
-========================= */
-function csv(name, rows) {
-  const t = rows.map(r =>
-    r.map(c => {
-      let s = String(c ?? '');
-
-      // Mencegah formula spreadsheet tidak diinginkan.
-      if (/^[=+\-@]/.test(s)) {
-        s = "'" + s;
-      }
-
-      return `"${s.replace(/"/g, '""')}"`;
-    }).join(',')
-  ).join('\r\n');
-
-  const a = document.createElement('a');
-  const url = URL.createObjectURL(
-    new Blob(['\uFEFF' + t], {
-      type: 'text/csv;charset=utf-8;'
-    })
-  );
-
-  a.href = url;
-  a.download = name;
-  a.click();
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-  toast('Berkas ' + name + ' diunduh.');
+/* Filter yang tetap tersimpan antar render */
+const F={};
+const fsel=(k,list,all)=>`<select data-f="${k}" aria-label="${all}">${opt(list,F[k],all)}</select>`;
+const fsearch=(k,ph)=>`<input type="search" data-f="${k}" placeholder="${ph}" aria-label="${ph}" value="${esc(F[k]||'')}">`;
+const fdateIn=(k,label)=>`<input type="date" data-f="${k}" value="${F[k]||''}" aria-label="${label}" title="${label}">`;
+const match=(k,...vals)=>!F[k]||vals.join(' ').toLowerCase().includes(F[k].toLowerCase());
+const eq=(k,v)=>!F[k]||F[k]===v;
+function csv(name,rows){
+  const t=rows.map(r=>r.map(c=>{let s=String(c);if(/^[=+\-@]/.test(s))s="'"+s;return`"${s.replace(/"/g,'""')}"`}).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Berkas '+name+' diunduh.');
 }
+const ROUTES={},ACT={};
 
-/* =========================
-   20. ROUTE DAN ACTION
-========================= */
-const ROUTES = {};
-const ACT = {};
-
-/* ==========================================
-   DASHBOARD, SISWA, MAPEL, DAN BANK SOAL
-   SYKLLM CBT
-========================================== */
-
-/* ---- DASHBOARD ---- */
-ROUTES.dashboard = () => {
-  const act = DB.packages.filter(p => p.status === 'Aktif');
-
-  const S = [
-    ['Total Siswa', DB.students.length, 'users', 'siswa'],
-    ['Mata Pelajaran', DB.subjects.length, 'book', 'mapel'],
-    ['Paket Ujian', DB.packages.length, 'pack', 'paket'],
-    ['Total Soal', DB.questions.length, 'bank', 'soal'],
-    ['Ujian Aktif', act.length, 'cal', 'jadwal']
-  ];
-
-  const days = [...new Set(
-    DB.results.map(r => r.tanggal).filter(Boolean)
-  )].sort().slice(-7).map(d => [
-    d,
-    DB.results.filter(r => r.tanggal === d).length
-  ]);
-
-  const max = Math.max(1, ...days.map(d => d[1]));
-
-  const avg = DB.subjects.map(s => {
-    const valid = DB.results.filter(r => {
-      const p = pkg(r.paket);
-      return p && p.mapel === s.id && Number(p.nilai) > 0;
-    });
-
-    if (!valid.length) return null;
-
-    const total = valid.reduce((a, r) => {
-      const p = pkg(r.paket);
-      return a + (score(r).nilai / p.nilai * 100);
-    }, 0);
-
-    return [s.nama, Math.round(total / valid.length)];
-  }).filter(Boolean);
-
-  const upcoming = DB.packages.filter(p =>
-    ['Aktif', 'Terjadwal'].includes(p.status)
-  );
-
-  return head(
-    'Dashboard',
-    `Selamat datang, ${esc(DB.admin.nama)}. Tahun ajaran ${esc(DB.settings.tahun)} · ${esc(DB.settings.semester)}`,
-    btn('go', 'Kelola Paket Ujian', 'pack', 'primary', 'paket')
-  ) +
-
-  `<div class="grid">
-    ${S.map(s => `
-      <a class="card stat" href="#/${s[3]}">
-        <i>${icon(s[2])}</i>
-        <div>
-          <b>${s[1]}</b>
-          <span>${s[0]}</span>
-        </div>
-      </a>
-    `).join('')}
-  </div>
-
-  <div class="grid two">
-
-    <div class="card">
-      <h3>Aktivitas ujian (peserta per tanggal)</h3>
-      ${
-        days.length
-          ? `<div class="bars">
-              ${days.map(d => `
-                <div>
-                  <b>${d[1]}</b>
-                  <i style="height:${d[1] / max * 120}px"></i>
-                  ${fdate(d[0]).slice(0, -5)}
-                </div>
-              `).join('')}
-            </div>`
-          : '<div class="empty">Belum ada aktivitas ujian.</div>'
-      }
-    </div>
-
-    <div class="card">
-      <h3>Rata-rata nilai per mata pelajaran</h3>
-      ${
-        avg.length
-          ? avg.map(a => `
-              <div>
-                ${esc(a[0])}
-                <b style="float:right">${a[1]}</b>
-                <div class="progress">
-                  <i style="width:${Math.min(100, Math.max(0, a[1]))}%"></i>
-                </div>
-              </div>
-            `).join('')
-          : '<div class="empty">Belum ada nilai.</div>'
-      }
-    </div>
-
-  </div>
-
-  <div class="card">
-    <h3>Ujian aktif & mendatang</h3>
-    ${
-      table(
-        'dash',
-        ['Paket', 'Mapel', 'Jadwal', 'Status', 'Aksi'],
-        upcoming.map(p => [
-          esc(p.nama),
-          esc(subj(p.mapel)?.nama || 'Mapel tidak ditemukan'),
-          fdate(p.tanggal) + ' ' + p.jam,
-          badge(p.status),
-          ib('pkgView', p.id, 'eye', 'Detail')
-        ])
-      )
-    }
-  </div>`;
+;
+/* Dashboard, Siswa, Mata Pelajaran, Bank Soal */
+ROUTES.dashboard=()=>{
+  const act=DB.packages.filter(p=>p.status==='Aktif');
+  const S=[['Total Siswa',DB.students.length,'users','siswa'],['Mata Pelajaran',DB.subjects.length,'book','mapel'],['Paket Ujian',DB.packages.length,'pack','paket'],['Total Soal',DB.questions.length,'bank','soal'],['Ujian Aktif',act.length,'cal','jadwal']];
+  const days=[...new Set(DB.results.map(r=>r.tanggal))].sort().slice(-7).map(d=>[d,DB.results.filter(r=>r.tanggal===d).length]);
+  const max=Math.max(1,...days.map(d=>d[1]));
+  const avg=DB.subjects.map(s=>{const r=DB.results.filter(r=>pkg(r.paket)?.mapel===s.id);return r.length?[s.nama,Math.round(r.reduce((a,x)=>a+score(x).nilai/(pkg(x.paket).nilai)*100,0)/r.length)]:null}).filter(Boolean);
+  return head('Dashboard',`Selamat datang, ${esc(DB.admin.nama)}. Tahun ajaran ${esc(DB.settings.tahun)} · ${esc(DB.settings.semester)}`,btn('go','Kelola Paket Ujian','pack','primary','paket'))+
+  `<div class="grid">${S.map(s=>`<a class="card stat" href="#/${s[3]}"><i>${icon(s[2])}</i><div><b>${s[1]}</b><span>${s[0]}</span></div></a>`).join('')}</div>
+  <div class="grid two"><div class="card"><h3>Aktivitas ujian (peserta per tanggal)</h3>${days.length?`<div class="bars">${days.map(d=>`<div><b>${d[1]}</b><i style="height:${d[1]/max*120}px"></i>${fdate(d[0]).slice(0,-5)}</div>`).join('')}</div>`:'<div class="empty">Belum ada aktivitas.</div>'}</div>
+  <div class="card"><h3>Rata-rata nilai per mata pelajaran (skala 100)</h3>${avg.map(a=>`<div>${esc(a[0])} <b style="float:right">${a[1]}</b><div class="progress"><i style="width:${Math.min(100,a[1])}%"></i></div></div>`).join('')||'<div class="empty">Belum ada nilai.</div>'}</div></div>
+  <div class="card"><h3>Ujian aktif & mendatang</h3>${table('dash',['Paket','Mapel','Jadwal','Status','Aksi'],DB.packages.filter(p=>['Aktif','Terjadwal'].includes(p.status)).map(p=>[esc(p.nama),esc(subj(p.mapel).nama),fdate(p.tanggal)+' '+p.jam,badge(p.status),ib('pkgView',p.id,'eye','Detail')]))}</div>`;
 };
-
-
-/* ==========================================
-   DATA SISWA
-========================================== */
-
-ROUTES.siswa = () => {
-  const rows = DB.students.filter(s =>
-    match('sq', s.nama, s.nis, s.username) &&
-    eq('sk', s.kelas) &&
-    eq('ss', s.status)
-  );
-
-  return head(
-    'Data Siswa',
-    'Kelola data dan akun siswa',
-    btn('stuExport', 'Ekspor CSV', 'down') +
-    btn('stuForm', 'Tambah Siswa', 'plus', 'primary')
-  ) +
-
-  `<div class="card">
-    <div class="filters">
-      ${fsearch('sq', 'Cari nama, NIS, username…')}
-      ${fsel('sk', DB.classes, 'Semua kelas')}
-      ${fsel('ss', ['Aktif', 'Nonaktif'], 'Semua status')}
-    </div>` +
-
-    table(
-      'siswa',
-      ['Nama', 'NIS', 'Kelas', 'Username', 'Status', 'Aksi'],
-      rows.map(s => [
-        `<b>${esc(s.nama)}</b>`,
-        esc(s.nis),
-        esc(s.kelas),
-        esc(s.username),
-        badge(s.status),
-        `<div class="actions">
-          ${ib('stuForm', s.id, 'edit', 'Edit')}
-          ${ib('stuReset', s.id, 'key', 'Reset kata sandi')}
-          ${ib('stuToggle', s.id, 'power', 'Ubah status')}
-          ${ib('stuDel', s.id, 'trash', 'Hapus', 'del')}
-        </div>`
-      ])
-    ) +
-  '</div>';
+/* ---- Siswa ---- */
+ROUTES.siswa=()=>{
+  const rows=DB.students.filter(s=>match('sq',s.nama,s.nis,s.username)&&eq('sk',s.kelas)&&eq('ss',s.status));
+  return head('Data Siswa','Kelola data dan akun siswa',btn('stuExport','Ekspor CSV','down')+btn('stuForm','Tambah Siswa','plus','primary'))+
+  `<div class="card"><div class="filters">${fsearch('sq','Cari nama, NIS, username…')}${fsel('sk',DB.classes,'Semua kelas')}${fsel('ss',['Aktif','Nonaktif'],'Semua status')}</div>`+
+  table('siswa',['Nama','NIS','Kelas','Username','Status','Aksi'],rows.map(s=>[`<b>${esc(s.nama)}</b>`,esc(s.nis),esc(s.kelas),esc(s.username),badge(s.status),`<div class="actions">${ib('stuForm',s.id,'edit','Edit')}${ib('stuReset',s.id,'key','Reset kata sandi')}${ib('stuToggle',s.id,'power',s.status==='Aktif'?'Nonaktifkan akun':'Aktifkan akun')}${ib('stuDel',s.id,'trash','Hapus','del')}</div>`]))+'</div>';
 };
-
-
-/* FORM SISWA */
-ACT.stuForm = id => {
-  const s = id
-    ? stu(id)
-    : { status: 'Aktif', kelas: '', nama: '', nis: '', username: '' };
-
-  if (id && !s) return toast('Data siswa tidak ditemukan.', true);
-
-  modal(
-    id ? 'Edit Siswa' : 'Tambah Siswa',
-
-    `<div class="form">
-      ${field('nama', 'Nama lengkap', s.nama, { full: true })}
-      ${field('nis', 'NIS', s.nis, { attr: 'inputmode="numeric"' })}
-      ${field('kelas', 'Kelas', s.kelas, {
-        hint: 'Contoh: X-1',
-        attr: 'list="kl"'
-      })}
-      <datalist id="kl">${opt(DB.classes)}</datalist>
-      ${field('username', 'Username', s.username)}
-      ${field('status', 'Status akun', s.status, {
-        type: 'select',
-        options: ['Aktif', 'Nonaktif']
-      })}
-      ${
-        id ? '' : field(
-          'password',
-          'Kata sandi awal',
-          '',
-          {
-            type: 'password',
-            hint: 'Mode demo: autentikasi belum menggunakan backend.',
-            full: true
-          }
-        )
-      }
-    </div>`,
-
-    {
-      ok: 'Simpan',
-
-      onOk: f => {
-        const v = read(f);
-        if (!v) return false;
-
-        v.nama = v.nama.trim();
-        v.nis = v.nis.trim();
-        v.kelas = v.kelas.trim();
-        v.username = v.username.trim();
-
-        if (!v.nama) return fail(f, 'nama', 'Nama wajib diisi');
-
-        if (!/^\d{4,20}$/.test(v.nis))
-          return fail(f, 'nis', 'NIS harus 4–20 digit angka');
-
-        if (DB.students.some(x =>
-          x.id !== id && x.nis === v.nis
-        )) return fail(f, 'nis', 'NIS sudah digunakan');
-
-        if (!v.kelas)
-          return fail(f, 'kelas', 'Kelas wajib diisi');
-
-        if (!v.username || /\s/.test(v.username))
-          return fail(f, 'username', 'Username tidak boleh kosong atau berspasi');
-
-        if (DB.students.some(x =>
-          x.id !== id &&
-          x.username.toLowerCase() === v.username.toLowerCase()
-        )) return fail(f, 'username', 'Username sudah digunakan');
-
-        if (!id && v.password.length < DB.settings.minPass)
-          return fail(f, 'password', 'Kata sandi terlalu pendek');
-
-        delete v.password;
-
-        if (!DB.classes.includes(v.kelas))
-          DB.classes.push(v.kelas);
-
-        if (id) {
-          Object.assign(stu(id), v);
-        } else {
-          DB.students.unshift({
-            id: uid(),
-            ...v
-          });
-        }
-
-        done('Data siswa berhasil disimpan.');
-      }
-    }
-  );
+ACT.stuForm=id=>{const s=stu(id)||{status:'Aktif'};
+  modal(id?'Edit Siswa':'Tambah Siswa',`<div class="form">${field('nama','Nama lengkap',s.nama,{full:true})}${field('nis','NIS',s.nis,{attr:'inputmode="numeric"'})}${field('kelas','Kelas',s.kelas,{hint:'Contoh: X-1. Kelas baru otomatis ditambahkan.',attr:'list="kl"'})}<datalist id="kl">${opt(DB.classes)}</datalist>${field('username','Username',s.username)}${field('status','Status akun',s.status,{type:'select',options:['Aktif','Nonaktif']})}${id?'':field('password','Kata sandi awal','',{type:'password',hint:'Mode demo: kata sandi tidak disimpan.',full:true})}</div>`,{ok:'Simpan',onOk:f=>{const v=read(f);if(!v)return false;
+    if(!/^\d{4,20}$/.test(v.nis))return fail(f,'nis','NIS harus 4–20 digit angka');
+    if(DB.students.some(x=>x.id!==id&&x.nis===v.nis))return fail(f,'nis','NIS sudah dipakai');
+    if(/\s/.test(v.username)||DB.students.some(x=>x.id!==id&&x.username.toLowerCase()===v.username.toLowerCase()))return fail(f,'username','Username tidak boleh berspasi atau sama');
+    if(!id&&v.password.length<DB.settings.minPass)return fail(f,'password','Minimal '+DB.settings.minPass+' karakter');
+    delete v.password;if(!DB.classes.includes(v.kelas))DB.classes.push(v.kelas);
+    id?Object.assign(stu(id),v):DB.students.unshift({id:uid(),...v});done('Data siswa disimpan.')}})};
+ACT.stuDel=id=>confirmBox(`Hapus siswa <b>${esc(stu(id).nama)}</b> beserta hasil ujiannya?`,()=>{DB.students=DB.students.filter(s=>s.id!==id);DB.results=DB.results.filter(r=>r.siswa!==id);DB.packages.forEach(p=>p.siswa=p.siswa.filter(x=>x!==id));done('Siswa dihapus.')});
+ACT.stuToggle=id=>{const s=stu(id),n=s.status==='Aktif'?'Nonaktif':'Aktif';confirmBox(`Ubah akun <b>${esc(s.nama)}</b> menjadi ${n}?`,()=>{s.status=n;done('Status akun diperbarui.')},'Ya, ubah')};
+ACT.stuReset=id=>modal('Reset Kata Sandi',`<p style="margin-bottom:12px">Akun: <b>${esc(stu(id).username)}</b></p><div class="form">${field('p','Kata sandi baru','',{type:'password',full:true})}${field('c','Konfirmasi','',{type:'password',full:true})}</div>`,{ok:'Reset',onOk:f=>{const v=read(f);if(!v)return false;if(v.p.length<DB.settings.minPass)return fail(f,'p','Minimal '+DB.settings.minPass+' karakter');if(v.p!==v.c)return fail(f,'c','Konfirmasi tidak sama');toast('Simulasi reset berhasil (belum ada backend).')}});
+ACT.stuExport=()=>csv('data-siswa.csv',[['Nama','NIS','Kelas','Username','Status'],...DB.students.map(s=>[s.nama,s.nis,s.kelas,s.username,s.status])]);
+/* ---- Mata Pelajaran ---- */
+ROUTES.mapel=()=>head('Mata Pelajaran','Setiap mata pelajaran memiliki bank soal sendiri',btn('subForm','Tambah Mapel','plus','primary'))+
+ `<div class="card"><div class="filters">${fsearch('mq','Cari mata pelajaran…')}</div>`+table('mapel',['Kode','Mata Pelajaran','Guru','Jumlah Soal','Paket Ujian','Aksi'],DB.subjects.filter(s=>match('mq',s.nama,s.kode,s.guru)).map(s=>[`<code>${esc(s.kode)}</code>`,`<b>${esc(s.nama)}</b>`,esc(s.guru),DB.questions.filter(q=>q.mapel===s.id).length,DB.packages.filter(p=>p.mapel===s.id).length,`<div class="actions">${ib('subOpen',s.id,'bank','Buka bank soal')}${ib('subForm',s.id,'edit','Edit')}${ib('subDel',s.id,'trash','Hapus','del')}</div>`]))+'</div>';
+ACT.subOpen=id=>{F.qm=id;F.qq=F.ql='';location.hash='#/soal'};
+ACT.subForm=id=>{const s=id?subj(id):{};modal(id?'Edit Mata Pelajaran':'Tambah Mata Pelajaran',`<div class="form">${field('kode','Kode',s.kode,{attr:'maxlength="8"'})}${field('nama','Nama mata pelajaran',s.nama)}${field('guru','Guru pengampu',s.guru,{full:true})}</div>`,{ok:'Simpan',onOk:f=>{const v=read(f);if(!v)return false;v.kode=v.kode.toUpperCase();if(DB.subjects.some(x=>x.id!==id&&x.kode===v.kode))return fail(f,'kode','Kode sudah dipakai');id?Object.assign(subj(id),v):DB.subjects.push({id:uid(),...v});done('Mata pelajaran disimpan.')}})};
+ACT.subDel=id=>{const q=DB.questions.filter(x=>x.mapel===id).length,p=DB.packages.filter(x=>x.mapel===id);confirmBox(`Hapus <b>${esc(subj(id).nama)}</b>? Ikut terhapus: ${q} soal, ${p.length} paket, dan hasil ujiannya.`,()=>{const pi=p.map(x=>x.id);DB.results=DB.results.filter(r=>!pi.includes(r.paket));DB.packages=DB.packages.filter(x=>x.mapel!==id);DB.questions=DB.questions.filter(x=>x.mapel!==id);DB.subjects=DB.subjects.filter(x=>x.id!==id);['qm','pm','hm','lm'].forEach(k=>{if(F[k]===id)F[k]=''});done('Mata pelajaran dihapus.')})};
+/* ---- Bank Soal ---- */
+ROUTES.soal=()=>{
+  const list=DB.questions.filter(q=>match('qq',q.teks,...q.opsi)&&eq('qm',q.mapel)&&eq('ql',q.level));
+  const groups=DB.subjects.filter(s=>eq('qm',s.id)).map(s=>[s,list.filter(q=>q.mapel===s.id)]).filter(g=>g[1].length);
+  return head('Bank Soal',`${DB.questions.length} soal, dikelompokkan per mata pelajaran`,btn('qForm','Tambah Soal','plus','primary'))+
+  `<div class="filters">${fsearch('qq','Cari teks soal atau jawaban…')}${fsel('qm',mapelOpt(),'Semua mapel')}${fsel('ql',['Mudah','Sedang','Sulit'],'Semua tingkat')}</div>`+
+  (groups.map(([s,qs])=>`<div class="card"><h3>${esc(s.nama)} <span class="badge">${qs.length} soal</span></h3>${qs.map((q,i)=>`<div class="question"><div class="q-top"><span><b>#${i+1}</b> ${badge(q.level)}</span><span class="actions">${ib('qForm',q.id,'edit','Edit soal')}${ib('qDel',q.id,'trash','Hapus soal','del')}</span></div><div>${math(q.teks)}</div>${q.gambar?`<img src="${esc(q.gambar)}" alt="Gambar soal">`:''}<details><summary>Lihat opsi, kunci & pembahasan</summary><ul class="opts">${q.opsi.map((o,j)=>`<li class="${j===q.kunci?'key':''}">${'ABCDE'[j]}. ${math(o)}${j===q.kunci?' ✓ kunci':''}</li>`).join('')}</ul><p><b>Pembahasan:</b> ${math(q.bahasan)}</p></details></div>`).join('')}</div>`).join('')||'<div class="card empty">Tidak ada soal yang cocok.</div>');
 };
-
-
-/* HAPUS SISWA */
-ACT.stuDel = id => {
-  const s = stu(id);
-  if (!s) return toast('Siswa tidak ditemukan.', true);
-
-  confirmBox(
-    `Hapus siswa <b>${esc(s.nama)}</b> beserta hasil ujiannya?`,
-    () => {
-      DB.students = DB.students.filter(x => x.id !== id);
-
-      DB.results = DB.results.filter(
-        r => r.siswa !== id
-      );
-
-      DB.packages.forEach(p => {
-        p.siswa = (p.siswa || []).filter(
-          x => x !== id
-        );
-      });
-
-      done('Data siswa berhasil dihapus.');
-    }
-  );
+ACT.qForm=id=>{if(!DB.subjects.length)return toast('Tambahkan mata pelajaran terlebih dahulu.',true);
+  const q=DB.questions.find(x=>x.id===id)||{mapel:F.qm||'',opsi:['','','','',''],level:'Sedang',gambar:''};let img=q.gambar;
+  const f=modal(id?'Edit Soal':'Tambah Soal',`<div class="form">${field('mapel','Mata pelajaran',q.mapel,{type:'select',options:mapelOpt(),blank:'Pilih…'})}${field('level','Tingkat kesulitan',q.level,{type:'select',options:['Mudah','Sedang','Sulit']})}${field('teks','Pertanyaan',q.teks,{type:'textarea',full:true,hint:'Rumus diapit $ … $, contoh: $\\frac{1}{2}$, $x^2$, $\\sqrt{9}$, $\\pi$'})}<div class="field full"><label>Pratinjau</label><div class="preview" id="pv"></div></div><div class="field full"><label>Gambar (opsional, maks. 500 KB)</label><input type="file" id="img" accept="image/png,image/jpeg,image/gif,image/webp"><div class="preview" id="ip"></div></div>${q.opsi.map((o,i)=>field('o'+i,'Pilihan '+'ABCDE'[i],o,{full:true})).join('')}${field('kunci','Kunci jawaban',q.kunci??'',{type:'select',options:[0,1,2,3,4].map(i=>[i,'ABCDE'[i]]),blank:'Pilih…'})}${field('bahasan','Pembahasan',q.bahasan,{type:'textarea',full:true})}</div>`,{wide:true,ok:'Simpan Soal',onOk:f=>{const v=read(f);if(!v)return false;
+    if(id&&v.mapel!==q.mapel&&DB.packages.some(p=>p.soal.includes(id)))return fail(f,'mapel','Soal dipakai paket ujian; mapel tidak dapat dipindah');
+    const d={mapel:v.mapel,level:v.level,teks:v.teks,opsi:[0,1,2,3,4].map(i=>v['o'+i]),kunci:+v.kunci,bahasan:v.bahasan,gambar:img};
+    id?Object.assign(q,d):DB.questions.push({id:uid(),...d});done('Soal disimpan.')}});
+  const pv=()=>$('#pv',f).innerHTML=math(f.elements.teks.value)||'—';
+  const ip=()=>{$('#ip',f).innerHTML=img?`<img src="${esc(img)}" alt="Pratinjau"><button type="button" class="btn sm del">Hapus gambar</button>`:'Belum ada gambar';const b=$('#ip button',f);if(b)b.onclick=()=>{img='';$('#img',f).value='';ip()}};
+  f.elements.teks.oninput=pv;pv();ip();
+  $('#img',f).onchange=e=>{const x=e.target.files[0];if(!x)return;if(!/^image\/(png|jpeg|gif|webp)$/.test(x.type)||x.size>512000){e.target.value='';return toast('Gunakan gambar PNG/JPG/GIF/WEBP maks. 500 KB.',true)}const r=new FileReader();r.onload=()=>{img=r.result;ip()};r.readAsDataURL(x)};
 };
+ACT.qDel=id=>{const used=DB.packages.filter(p=>p.soal.includes(id));if(used.length)return modal('Soal tidak dapat dihapus',`<p>Soal masih dipakai pada: <b>${used.map(p=>esc(p.nama)).join(', ')}</b>. Keluarkan dari paket terlebih dahulu.</p>`);
+  if(DB.results.some(r=>r.soal.includes(id)))return modal('Soal tidak dapat dihapus','<p>Soal tercatat pada hasil ujian.</p>');
+  confirmBox('Hapus soal ini dari bank soal?',()=>{DB.questions=DB.questions.filter(q=>q.id!==id);done('Soal dihapus.')})};
 
-
-/* UBAH STATUS SISWA */
-ACT.stuToggle = id => {
-  const s = stu(id);
-  if (!s) return toast('Siswa tidak ditemukan.', true);
-
-  const n = s.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
-
-  confirmBox(
-    `Ubah akun <b>${esc(s.nama)}</b> menjadi ${n}?`,
-    () => {
-      s.status = n;
-      done('Status akun diperbarui.');
-    },
-    'Ya, ubah'
-  );
+;
+/* Paket, Jadwal, Hasil, Laporan */
+const STATUS=['Draf','Terjadwal','Aktif','Selesai'];
+const token=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+function score(r){const p=pkg(r.paket)||{nilai:100,kkm:75};let b=0,s=0,k=0;r.soal.forEach((_,i)=>{r.jawab[i]==null?k++:r.jawab[i]===r.kunci[i]?b++:s++});const nilai=r.soal.length?Math.round(b/r.soal.length*p.nilai*10)/10:0;return{b,s,k,nilai,ket:nilai>=p.kkm?'Lulus':'Remedial'}}
+const peserta=p=>DB.students.filter(s=>s.status==='Aktif'&&(p.kelas.includes(s.kelas)||p.siswa.includes(s.id)));
+ROUTES.paket=()=>{
+  const rows=DB.packages.filter(p=>match('pq',p.nama)&&eq('pm',p.mapel)&&eq('ps',p.status));
+  return head('Paket Ujian','Susun beberapa paket dalam satu mata pelajaran',btn('pkgForm','Buat Paket','plus','primary'))+
+  `<div class="card"><div class="filters">${fsearch('pq','Cari nama paket…')}${fsel('pm',mapelOpt(),'Semua mapel')}${fsel('ps',STATUS,'Semua status')}</div>`+
+  table('paket',['Nama Paket','Mapel','Soal','Durasi','Nilai Maks','Peserta','Status','Aksi'],rows.map(p=>[`<b>${esc(p.nama)}</b>`,esc(subj(p.mapel).nama),p.soal.length,p.durasi+' mnt',p.nilai,peserta(p).length,badge(p.status),`<div class="actions">${ib('pkgView',p.id,'eye','Detail')}${ib('pkgForm',p.id,'edit','Edit')}${ib('pkgDel',p.id,'trash','Hapus','del')}</div>`]))+'</div>';
 };
-
-
-/* RESET KATA SANDI */
-ACT.stuReset = id => {
-  const s = stu(id);
-  if (!s) return toast('Siswa tidak ditemukan.', true);
-
-  modal(
-    'Reset Kata Sandi',
-
-    `<p style="margin-bottom:12px">
-      Akun: <b>${esc(s.username)}</b>
-    </p>
-    <div class="form">
-      ${field('p', 'Kata sandi baru', '', { type: 'password', full: true })}
-      ${field('c', 'Konfirmasi', '', { type: 'password', full: true })}
-    </div>`,
-
-    {
-      ok: 'Reset',
-
-      onOk: f => {
-        const v = read(f);
-        if (!v) return false;
-
-        if (v.p.length < DB.settings.minPass)
-          return fail(f, 'p', 'Kata sandi terlalu pendek');
-
-        if (v.p !== v.c)
-          return fail(f, 'c', 'Konfirmasi tidak sama');
-
-        toast('Simulasi reset berhasil (belum ada backend).');
-      }
-    }
-  );
-};
-
-
-/* EKSPOR SISWA */
-ACT.stuExport = () => csv(
-  'data-siswa.csv',
-  [
-    ['Nama', 'NIS', 'Kelas', 'Username', 'Status'],
-    ...DB.students.map(s => [
-      s.nama,
-      s.nis,
-      s.kelas,
-      s.username,
-      s.status
-    ])
-  ]
-);
-
-
-/* ==========================================
-   MATA PELAJARAN
-========================================== */
-
-ROUTES.mapel = () =>
-  head(
-    'Mata Pelajaran',
-    'Setiap mata pelajaran memiliki bank soal sendiri',
-    btn('subForm', 'Tambah Mapel', 'plus', 'primary')
-  ) +
-
-  `<div class="card">
-    <div class="filters">
-      ${fsearch('mq', 'Cari mata pelajaran…')}
-    </div>` +
-
-  table(
-    'mapel',
-    ['Kode', 'Mata Pelajaran', 'Guru', 'Jumlah Soal', 'Paket Ujian', 'Aksi'],
-
-    DB.subjects
-      .filter(s => match('mq', s.nama, s.kode, s.guru))
-      .map(s => [
-        `<code>${esc(s.kode)}</code>`,
-        `<b>${esc(s.nama)}</b>`,
-        esc(s.guru),
-        DB.questions.filter(q => q.mapel === s.id).length,
-        DB.packages.filter(p => p.mapel === s.id).length,
-
-        `<div class="actions">
-          ${ib('subOpen', s.id, 'bank', 'Buka bank soal')}
-          ${ib('subForm', s.id, 'edit', 'Edit')}
-          ${ib('subDel', s.id, 'trash', 'Hapus', 'del')}
-        </div>`
-      ])
-  ) +
-  '</div>';
-
-
-/* BUKA BANK SOAL MAPEL */
-ACT.subOpen = id => {
-  if (!subj(id)) return toast('Mata pelajaran tidak ditemukan.', true);
-
-  F.qm = id;
-  F.qq = '';
-  F.ql = '';
-
-  location.hash = '#/soal';
-};
-
-
-/* FORM MAPEL */
-ACT.subForm = id => {
-  const s = id ? subj(id) : {};
-
-  if (id && !s) return toast('Mata pelajaran tidak ditemukan.', true);
-
-  modal(
-    id ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran',
-
-    `<div class="form">
-      ${field('kode', 'Kode', s.kode || '', {
-        attr: 'maxlength="8"'
-      })}
-      ${field('nama', 'Nama mata pelajaran', s.nama || '')}
-      ${field('guru', 'Guru pengampu', s.guru || '', {
-        full: true
-      })}
-    </div>`,
-
-    {
-      ok: 'Simpan',
-
-      onOk: f => {
-        const v = read(f);
-        if (!v) return false;
-
-        v.kode = v.kode.trim().toUpperCase();
-        v.nama = v.nama.trim();
-        v.guru = v.guru.trim();
-
-        if (!v.kode || !v.nama)
-          return toast('Kode dan nama mapel wajib diisi.', true);
-
-        if (DB.subjects.some(x =>
-          x.id !== id && x.kode === v.kode
-        )) return fail(f, 'kode', 'Kode sudah dipakai');
-
-        if (id) {
-          Object.assign(subj(id), v);
-        } else {
-          DB.subjects.push({
-            id: uid(),
-            ...v
-          });
-        }
-
-        done('Mata pelajaran disimpan.');
-      }
-    }
-  );
-};
-
-
-/* HAPUS MAPEL */
-ACT.subDel = id => {
-  const s = subj(id);
-  if (!s) return toast('Mata pelajaran tidak ditemukan.', true);
-
-  const q = DB.questions.filter(x => x.mapel === id).length;
-  const p = DB.packages.filter(x => x.mapel === id);
-  const pi = p.map(x => x.id);
-
-  confirmBox(
-    `Hapus <b>${esc(s.nama)}</b>?<br>
-    Ikut terhapus: ${q} soal, ${p.length} paket, dan hasil ujian terkait.`,
-    () => {
-      DB.results = DB.results.filter(
-        r => !pi.includes(r.paket)
-      );
-
-      DB.packages = DB.packages.filter(
-        x => x.mapel !== id
-      );
-
-      DB.questions = DB.questions.filter(
-        x => x.mapel !== id
-      );
-
-      DB.subjects = DB.subjects.filter(
-        x => x.id !== id
-      );
-
-      ['qm', 'pm', 'hm', 'lm'].forEach(k => {
-        if (F[k] === id) F[k] = '';
-      });
-
-      done('Mata pelajaran dihapus.');
-    }
-  );
-};
-
-
-/* ==========================================
-   BANK SOAL
-========================================== */
-
-ROUTES.soal = () => {
-  const list = DB.questions.filter(q =>
-    match('qq', q.teks, ...(q.opsi || [])) &&
-    eq('qm', q.mapel) &&
-    eq('ql', q.level)
-  );
-
-  const groups = DB.subjects
-    .filter(s => eq('qm', s.id))
-    .map(s => [
-      s,
-      list.filter(q => q.mapel === s.id)
-    ])
-    .filter(g => g[1].length);
-
-  return head(
-    'Bank Soal',
-    `${DB.questions.length} soal, dikelompokkan per mata pelajaran`,
-    btn('qForm', 'Tambah Soal', 'plus', 'primary')
-  ) +
-
-  `<div class="filters">
-    ${fsearch('qq', 'Cari teks soal atau jawaban…')}
-    ${fsel('qm', mapelOpt(), 'Semua mapel')}
-    ${fsel('ql', ['Mudah', 'Sedang', 'Sulit'], 'Semua tingkat')}
-  </div>` +
-
-  (
-    groups.map(([s, qs]) => `
-      <div class="card">
-        <h3>
-          ${esc(s.nama)}
-          <span class="badge">${qs.length} soal</span>
-        </h3>
-
-        ${qs.map((q, i) => `
-          <div class="question">
-
-            <div class="q-top">
-              <span>
-                <b>#${i + 1}</b>
-                ${badge(q.level)}
-              </span>
-
-              <span class="actions">
-                ${ib('qForm', q.id, 'edit', 'Edit soal')}
-                ${ib('qDel', q.id, 'trash', 'Hapus soal', 'del')}
-              </span>
-            </div>
-
-            <div>${math(q.teks)}</div>
-
-            ${
-              q.gambar
-                ? `<img src="${esc(q.gambar)}" alt="Gambar soal">`
-                : ''
-            }
-
-            <details>
-              <summary>Lihat opsi, kunci & pembahasan</summary>
-
-              <ul class="opts">
-                ${(q.opsi || []).map((o, j) => `
-                  <li class="${j === q.kunci ? 'key' : ''}">
-                    ${'ABCDE'[j]}. ${math(o)}
-                    ${j === q.kunci ? ' ✓ kunci' : ''}
-                  </li>
-                `).join('')}
-              </ul>
-
-              <p>
-                <b>Pembahasan:</b>
-                ${math(q.bahasan || '')}
-              </p>
-            </details>
-
-          </div>
-        `).join('')}
-      </div>
-    `).join('') ||
-
-    '<div class="card empty">Belum ada soal. Silakan tambahkan soal baru.</div>'
-  );
-};
-
-
-/* FORM SOAL */
-ACT.qForm = id => {
-  if (!DB.subjects.length)
-    return toast('Tambahkan mata pelajaran terlebih dahulu.', true);
-
-  const q = id
-    ? DB.questions.find(x => x.id === id)
-    : {
-        mapel: F.qm || '',
-        opsi: ['', '', '', '', ''],
-        level: 'Sedang',
-        gambar: '',
-        teks: '',
-        bahasan: ''
-      };
-
-  if (!q) return toast('Soal tidak ditemukan.', true);
-
-  let img = q.gambar || '';
-
-  const f = modal(
-    id ? 'Edit Soal' : 'Tambah Soal',
-
-    `<div class="form">
-
-      ${field('mapel', 'Mata pelajaran', q.mapel, {
-        type: 'select',
-        options: mapelOpt(),
-        blank: 'Pilih…'
-      })}
-
-      ${field('level', 'Tingkat kesulitan', q.level, {
-        type: 'select',
-        options: ['Mudah', 'Sedang', 'Sulit']
-      })}
-
-      ${field('teks', 'Pertanyaan', q.teks, {
-        type: 'textarea',
-        full: true,
-        hint: 'Rumus diapit $ ... $, contoh: $\\frac{1}{2}$'
-      })}
-
-      <div class="field full">
-        <label>Pratinjau</label>
-        <div class="preview" id="pv"></div>
-      </div>
-
-      <div class="field full">
-        <label>Gambar (opsional, maks. 500 KB)</label>
-        <input type="file" id="img"
-          accept="image/png,image/jpeg,image/gif,image/webp">
-        <div class="preview" id="ip"></div>
-      </div>
-
-      ${q.opsi.map((o, i) =>
-        field('o' + i, 'Pilihan ' + 'ABCDE'[i], o, { full: true })
-      ).join('')}
-
-      ${field('kunci', 'Kunci jawaban', q.kunci ?? '', {
-        type: 'select',
-        options: [0, 1, 2, 3, 4].map(i => [i, 'ABCDE'[i]]),
-        blank: 'Pilih…'
-      })}
-
-      ${field('bahasan', 'Pembahasan', q.bahasan || '', {
-        type: 'textarea',
-        full: true
-      })}
-
-    </div>`,
-
-    {
-      wide: true,
-      ok: 'Simpan Soal',
-
-      onOk: f => {
-        const v = read(f);
-        if (!v) return false;
-
-        if (id && v.mapel !== q.mapel &&
-          DB.packages.some(p => p.soal.includes(id))) {
-          return fail(f, 'mapel', 'Soal sedang digunakan paket ujian.');
-        }
-
-        if (!v.teks.trim())
-          return fail(f, 'teks', 'Pertanyaan wajib diisi');
-
-        if (v.opsi === undefined) {
-          // Pilihan dibaca dari field individual di bawah.
-        }
-
-        const opsi = [0, 1, 2, 3, 4].map(i =>
-          String(v['o' + i] || '').trim()
-        );
-
-        if (opsi.some(x => !x))
-          return fail(f, 'o0', 'Semua pilihan jawaban wajib diisi');
-
-        if (v.kunci === '' || v.kunci === undefined)
-          return fail(f, 'kunci', 'Pilih kunci jawaban');
-
-        const d = {
-          mapel: v.mapel,
-          level: v.level,
-          teks: v.teks.trim(),
-          opsi,
-          kunci: Number(v.kunci),
-          bahasan: v.bahasan || '',
-          gambar: img
-        };
-
-        if (id) {
-          Object.assign(q, d);
-        } else {
-          DB.questions.push({
-            id: uid(),
-            ...d
-          });
-        }
-
-        done('Soal berhasil disimpan.');
-      }
-    }
-  );
-
-  if (!f) return;
-
-  const pv = () => {
-    $('#pv', f).innerHTML =
-      math(f.elements.teks.value) || '—';
-  };
-
-  const ip = () => {
-    $('#ip', f).innerHTML = img
-      ? `<img src="${esc(img)}" alt="Pratinjau">
-         <button type="button" class="btn sm del">
-           Hapus gambar
-         </button>`
-      : 'Belum ada gambar';
-
-    const b = $('#ip button', f);
-
-    if (b) b.onclick = () => {
-      img = '';
-      $('#img', f).value = '';
-      ip();
-    };
-  };
-
-  f.elements.teks.oninput = pv;
-  pv();
-  ip();
-
-  $('#img', f).onchange = e => {
-    const x = e.target.files[0];
-    if (!x) return;
-
-    if (!/^image\/(png|jpeg|gif|webp)$/.test(x.type) ||
-        x.size > 512000) {
-      e.target.value = '';
-      return toast('Gunakan gambar PNG/JPG/GIF/WEBP maks. 500 KB.', true);
-    }
-
-    const r = new FileReader();
-
-    r.onload = () => {
-      img = r.result;
-      ip();
-    };
-
-    r.readAsDataURL(x);
-  };
-};
-
-
-/* HAPUS SOAL */
-ACT.qDel = id => {
-  const q = DB.questions.find(x => x.id === id);
-
-  if (!q) return toast('Soal tidak ditemukan.', true);
-
-  const used = DB.packages.filter(p =>
-    (p.soal || []).includes(id)
-  );
-
-  if (used.length) {
-    return modal(
-      'Soal tidak dapat dihapus',
-      `<p>Soal masih dipakai pada:
-      <b>${used.map(p => esc(p.nama)).join(', ')}</b>.
-      Keluarkan dari paket terlebih dahulu.</p>`
-    );
-  }
-
-  if (DB.results.some(r =>
-    (r.soal || []).includes(id)
-  )) {
-    return modal(
-      'Soal tidak dapat dihapus',
-      '<p>Soal tercatat pada hasil ujian.</p>'
-    );
-  }
-
-  confirmBox(
-    'Hapus soal ini dari bank soal?',
-    () => {
-      DB.questions = DB.questions.filter(
-        x => x.id !== id
-      );
-
-      done('Soal berhasil dihapus.');
-    }
-  );
-};
-
-/* =====================================================
-   PAKET UJIAN, JADWAL, HASIL, DAN LAPORAN
-===================================================== */
-
-/* -------------------- KONSTANTA -------------------- */
-
-const STATUS = [
-  'Draf',
-  'Terjadwal',
-  'Aktif',
-  'Selesai'
-];
-
-const token = () =>
-  Array.from(
-    { length: 6 },
-    () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[
-      Math.random() * 32 | 0
-    ]
-  ).join('');
-
-
-/* -------------------- PERHITUNGAN NILAI -------------------- */
-
-function score(r) {
-  const p = pkg(r.paket) || {
-    nilai: 100,
-    kkm: 75
-  };
-
-  let b = 0;
-  let s = 0;
-  let k = 0;
-
-  r.soal.forEach((_, i) => {
-    if (r.jawab[i] == null) {
-      k++;
-    } else if (r.jawab[i] === r.kunci[i]) {
-      b++;
-    } else {
-      s++;
-    }
-  });
-
-  const nilai = r.soal.length
-    ? Math.round(
-        (b / r.soal.length) * p.nilai * 10
-      ) / 10
-    : 0;
-
-  return {
-    b,
-    s,
-    k,
-    nilai,
-    ket: nilai >= p.kkm ? 'Lulus' : 'Remedial'
-  };
-}
-
-
-/* -------------------- DATA PESERTA -------------------- */
-
-const peserta = p =>
-  DB.students.filter(s =>
-    s.status === 'Aktif' &&
-    (
-      p.kelas.includes(s.kelas) ||
-      p.siswa.includes(s.id)
-    )
-  );
-
-
-/* =====================================================
-   1. PAKET UJIAN
-===================================================== */
-
-ROUTES.paket = () => {
-  const rows = DB.packages.filter(p =>
-    match('pq', p.nama) &&
-    eq('pm', p.mapel) &&
-    eq('ps', p.status)
-  );
-
-  return (
-    head(
-      'Paket Ujian',
-      'Susun beberapa paket dalam satu mata pelajaran',
-      btn('pkgForm', 'Buat Paket', 'plus', 'primary')
-    ) +
-
-    `<div class="card">
-      <div class="filters">
-        ${fsearch('pq', 'Cari nama paket…')}
-        ${fsel('pm', mapelOpt(), 'Semua mapel')}
-        ${fsel('ps', STATUS, 'Semua status')}
-      </div>` +
-
-    table(
-      'paket',
-      [
-        'Nama Paket',
-        'Mapel',
-        'Soal',
-        'Durasi',
-        'Nilai Maks',
-        'Peserta',
-        'Status',
-        'Aksi'
-      ],
-
-      rows.map(p => [
-        `<b>${esc(p.nama)}</b>`,
-        esc(subj(p.mapel).nama),
-        p.soal.length,
-        p.durasi + ' mnt',
-        p.nilai,
-        peserta(p).length,
-        badge(p.status),
-
-        `<div class="actions">
-          ${ib('pkgView', p.id, 'eye', 'Detail')}
-          ${ib('pkgForm', p.id, 'edit', 'Edit')}
-          ${ib('pkgDel', p.id, 'trash', 'Hapus', 'del')}
-        </div>`
-      ])
-    ) +
-
-    '</div>'
-  );
-};
-
-
-/* -------------------- DETAIL PAKET -------------------- */
-
-ACT.pkgView = id => {
-  const p = pkg(id);
-
-  if (!p) {
-    return toast('Paket ujian tidak ditemukan.', true);
-  }
-
-  modal(
-    esc(p.nama),
-
-    `<p>
-      ${esc(subj(p.mapel).nama)} · ${badge(p.status)}
-      <br>
-      ${fdate(p.tanggal)} pukul ${p.jam}
-      · ${p.durasi} menit
-      <br>
-      Nilai maksimum ${p.nilai}
-      · KKM ${p.kkm}
-      <br>
-      Token:
-      ${
-        p.token
-          ? `<code>${esc(p.token)}</code>`
-          : 'belum dibuat'
-      }
-      <br>
-      Peserta (${peserta(p).length}):
-      ${
-        peserta(p).map(s => esc(s.nama)).join(', ') || '-'
-      }
-    </p>
-
-    <ol style="padding:12px 20px">
-      ${p.soal.map(idSoal => {
-        const q = DB.questions.find(q => q.id === idSoal);
-
-        return `<li>${math(q?.teks || 'Soal tidak ditemukan')}</li>`;
-      }).join('')}
-    </ol>`,
-
-    { wide: true }
-  );
-};
-
-
-/* -------------------- CHECKBOX -------------------- */
-
-const checks = (name, list, sel) => `
-  <div class="checks">
-    ${
-      list.map(([v, l]) => `
-        <label>
-          <input
-            type="checkbox"
-            name="${name}"
-            value="${esc(v)}"
-            ${sel.has(v) ? 'checked' : ''}
-          >
-          <span>${l}</span>
-        </label>
-      `).join('') ||
-
-      '<p class="empty">Tidak ada data. Pilih mata pelajaran yang memiliki soal.</p>'
-    }
-  </div>
-`;
-
-
-/* -------------------- FORM PAKET UJIAN -------------------- */
-
-ACT.pkgForm = id => {
-  const p = pkg(id) || {
-    mapel: F.pm || '',
-    soal: [],
-    durasi: DB.settings.durasi,
-    nilai: 100,
-    kkm: DB.settings.kkm,
-    tanggal: '',
-    jam: '07:30',
-    status: 'Draf',
-    token: '',
-    kelas: [],
-    siswa: []
-  };
-
-  const locked =
-    !!id &&
-    DB.results.some(r => r.paket === id);
-
-  const sel = new Set(p.soal);
-
-  const f = modal(
-    id ? 'Edit Paket Ujian' : 'Buat Paket Ujian',
-
-    `<div class="form">
-
-      ${field('nama', 'Nama paket', p.nama, { full: true })}
-
-      ${field('mapel', 'Mata pelajaran', p.mapel, {
-        type: 'select',
-        options: mapelOpt(),
-        blank: 'Pilih…'
-      })}
-
-      ${field('jumlah', 'Jumlah soal', p.soal.length || '', {
-        type: 'number',
-        attr: 'min="1" step="1"'
-      })}
-
-      ${field('durasi', 'Durasi (menit)', p.durasi, {
-        type: 'number',
-        attr: 'min="5" max="300"'
-      })}
-
-      ${field('nilai', 'Nilai maksimum', p.nilai, {
-        type: 'number',
-        attr: 'min="1" max="1000"'
-      })}
-
-      ${field('kkm', 'KKM', p.kkm, {
-        type: 'number',
-        attr: 'min="0"'
-      })}
-
-      ${field('status', 'Status', p.status, {
-        type: 'select',
-        options: STATUS
-      })}
-
-      ${field('tanggal', 'Tanggal ujian', p.tanggal, {
-        type: 'date'
-      })}
-
-      ${field('jam', 'Waktu mulai', p.jam, {
-        type: 'time'
-      })}
-
-      ${field('token', 'Token ujian (otomatis)', p.token, {
-        required: false,
-        full: true,
-        attr: 'maxlength="8"'
-      })}
-
-      <div class="field full">
-        <label>
-          Pemilihan soal
-          <span id="cnt" class="badge"></span>
-        </label>
-
-        <div class="actions">
-          <button type="button" class="btn sm" id="rnd">
-            Ambil acak sesuai jumlah
-          </button>
-
-          <button type="button" class="btn sm" id="clr">
-            Kosongkan
-          </button>
-        </div>
-
-        <div id="ql"></div>
-
-        <span class="hint">
-          ${
-            locked
-              ? 'Soal terkunci karena paket sudah memiliki hasil ujian.'
-              : 'Centang manual, atau isi jumlah lalu ambil acak.'
-          }
-        </span>
-      </div>
-
-      <div class="field full">
-        <label>Kelas peserta</label>
-        ${checks(
-          'kelas',
-          DB.classes.map(k => [k, esc(k)]),
-          new Set(p.kelas)
-        )}
-      </div>
-
-      <div class="field full">
-        <label>Siswa tambahan (di luar kelas)</label>
-        ${checks(
-          'siswa',
-          DB.students
-            .filter(s => s.status === 'Aktif')
-            .map(s => [
-              s.id,
-              esc(s.nama + ' · ' + s.kelas)
-            ]),
-          new Set(p.siswa)
-        )}
-      </div>
-
-    </div>`,
-
-    {
-      wide: true,
-      ok: 'Simpan Paket',
-
-      onOk: f => {
-        const v = read(f);
-
-        if (!v) return false;
-
-        const kelas = $$(
-          'input[type=checkbox][name=kelas]:checked',
-          f
-        ).map(x => x.value);
-
-        const siswa = $$(
-          'input[type=checkbox][name=siswa]:checked',
-          f
-        ).map(x => x.value);
-
-        const mapel = locked ? p.mapel : v.mapel;
-        const soal = locked ? p.soal : [...sel];
-        const jumlah = locked ? soal.length : Number(v.jumlah);
-
-        if (!soal.length || soal.length !== jumlah) {
-          return fail(
-            f,
-            'jumlah',
-            `Soal terpilih ${soal.length}; samakan dengan jumlah soal`
-          );
-        }
-
-        if (v.kkm > v.nilai) {
-          return fail(f, 'kkm', 'KKM melebihi nilai maksimum');
-        }
-
-        if (!kelas.length && !siswa.length) {
-          toast('Pilih minimal satu kelas atau siswa.', true);
-          return false;
-        }
-
-        /*
-          TOKEN OTOMATIS
-
-          Draf       : token kosong
-          Terjadwal  : token otomatis
-          Aktif      : token otomatis
-          Selesai    : token dikosongkan
-        */
-
-        let tokenUjian = '';
-
-        if (['Terjadwal', 'Aktif'].includes(v.status)) {
-          tokenUjian = (
-            v.token.trim() ||
-            p.token ||
-            token()
-          ).toUpperCase();
-        }
-
-        const d = {
-          nama: v.nama,
-          mapel,
-          soal,
-          durasi: v.durasi,
-          nilai: v.nilai,
-          kkm: v.kkm,
-          status: v.status,
-          tanggal: v.tanggal,
-          jam: v.jam,
-          token: tokenUjian,
-          kelas,
-          siswa
-        };
-
-        if (id) {
-          Object.assign(p, d);
-        } else {
-          DB.packages.push({
-            id: uid(),
-            ...d
-          });
-        }
-
-        done(
-          tokenUjian
-            ? 'Paket disimpan. Token: ' + tokenUjian
-            : 'Paket ujian disimpan.'
-        );
-      }
-    }
-  );
-
-
-  /* Pengaturan pemilihan soal */
-
-  const count = () => {
-    $('#cnt', f).textContent = sel.size + ' terpilih';
-  };
-
-  const lock = () => {
-    if (!locked) return;
-
-    $$('#ql input, #rnd, #clr', f)
-      .forEach(e => e.disabled = true);
-  };
-
-  const draw = () => {
-    const m = f.elements.namedItem('mapel').value;
-
-    $('#ql', f).innerHTML = checks(
-      'q',
-      DB.questions
-        .filter(q => q.mapel === m)
-        .map(q => [
-          q.id,
-          math(q.teks) + ' ' + badge(q.level)
-        ]),
-      sel
-    );
-
-    lock();
-    count();
-  };
-
-  const jumlah = f.elements.namedItem('jumlah');
-
-  if (locked) {
-    f.elements.namedItem('mapel').disabled = true;
-    jumlah.readOnly = true;
-  }
-
-  f.elements.namedItem('mapel').onchange = () => {
-    sel.clear();
-    jumlah.value = '';
-    draw();
-  };
-
-  $('#ql', f).onchange = e => {
-    if (!e.target.matches('input[type=checkbox]')) return;
-
-    e.target.checked
-      ? sel.add(e.target.value)
-      : sel.delete(e.target.value);
-
-    jumlah.value = sel.size;
-    count();
-  };
-
-  $('#rnd', f).onclick = () => {
-    const pool = DB.questions
-      .filter(q =>
-        q.mapel === f.elements.namedItem('mapel').value
-      )
-      .map(q => q.id);
-
-    const n = Number(jumlah.value);
-
-    if (!pool.length) {
-      return toast('Pilih mata pelajaran yang memiliki soal.', true);
-    }
-
-    if (!Number.isInteger(n) || n < 1 || n > pool.length) {
-      return toast(`Isi jumlah soal 1–${pool.length}.`, true);
-    }
-
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.random() * (i + 1) | 0;
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-
-    sel.clear();
-    pool.slice(0, n).forEach(x => sel.add(x));
-
-    draw();
-    toast(n + ' soal diambil acak.');
-  };
-
-  $('#clr', f).onclick = () => {
-    sel.clear();
-    jumlah.value = '';
-    draw();
-  };
-
+ACT.pkgView=id=>{const p=pkg(id);modal(esc(p.nama),`<p>${esc(subj(p.mapel).nama)} · ${badge(p.status)}<br>${fdate(p.tanggal)} pukul ${p.jam} · ${p.durasi} menit<br>Nilai maksimum ${p.nilai} · KKM ${p.kkm} · Token: ${p.token?`<code>${esc(p.token)}</code>`:'tidak dipakai'}<br>Peserta (${peserta(p).length}): ${peserta(p).map(s=>esc(s.nama)).join(', ')||'-'}</p><ol style="padding:12px 20px">${p.soal.map(i=>`<li>${math(DB.questions.find(q=>q.id===i)?.teks||'-')}</li>`).join('')}</ol>`,{wide:true})};
+const checks=(name,list,sel)=>`<div class="checks">${list.map(([v,l])=>`<label><input type="checkbox" name="${name}" value="${esc(v)}" ${sel.has(v)?'checked':''}><span>${l}</span></label>`).join('')||'<p class="empty">Tidak ada data. Pilih mata pelajaran yang memiliki soal.</p>'}</div>`;
+ACT.pkgForm=id=>{const p=pkg(id)||{mapel:F.pm||'',soal:[],durasi:DB.settings.durasi,nilai:100,kkm:DB.settings.kkm,tanggal:'',jam:'07:30',status:'Draf',token:'',kelas:[],siswa:[]};
+  const locked=!!id&&DB.results.some(r=>r.paket===id), sel=new Set(p.soal);
+  const f=modal(id?'Edit Paket Ujian':'Buat Paket Ujian',`<div class="form">${field('nama','Nama paket',p.nama,{full:true})}${field('mapel','Mata pelajaran',p.mapel,{type:'select',options:mapelOpt(),blank:'Pilih…'})}${field('jumlah','Jumlah soal',p.soal.length||'',{type:'number',attr:'min="1" step="1"'})}${field('durasi','Durasi (menit)',p.durasi,{type:'number',attr:'min="5" max="300"'})}${field('nilai','Nilai maksimum',p.nilai,{type:'number',attr:'min="1" max="1000"'})}${field('kkm','KKM',p.kkm,{type:'number',attr:'min="0"'})}${field('status','Status',p.status,{type:'select',options:STATUS})}${field('tanggal','Tanggal ujian',p.tanggal,{type:'date'})}${field('jam','Waktu mulai',p.jam,{type:'time'})}${field('token','Token (opsional untuk draf)',p.token,{required:false,full:true,attr:'maxlength="8"'})}
+  <div class="field full"><label>Pemilihan soal <span id="cnt" class="badge"></span></label><div class="actions"><button type="button" class="btn sm" id="rnd">Ambil acak sesuai jumlah</button><button type="button" class="btn sm" id="clr">Kosongkan</button></div><div id="ql"></div><span class="hint">${locked?'Soal terkunci karena paket sudah memiliki hasil ujian.':'Centang manual, atau isi jumlah lalu ambil acak.'}</span></div>
+  <div class="field full"><label>Kelas peserta</label>${checks('kelas',DB.classes.map(k=>[k,esc(k)]),new Set(p.kelas))}</div><div class="field full"><label>Siswa tambahan (di luar kelas)</label>${checks('siswa',DB.students.filter(s=>s.status==='Aktif').map(s=>[s.id,esc(s.nama+' · '+s.kelas)]),new Set(p.siswa))}</div></div>`,{wide:true,ok:'Simpan Paket',onOk:f=>{const v=read(f);if(!v)return false;
+    const kelas=$$('input[type=checkbox][name=kelas]:checked',f).map(x=>x.value),siswa=$$('input[type=checkbox][name=siswa]:checked',f).map(x=>x.value);
+    const mapel=locked?p.mapel:v.mapel,soal=locked?p.soal:[...sel],jumlah=locked?soal.length:v.jumlah;
+    if(!soal.length||soal.length!==jumlah)return fail(f,'jumlah',`Soal terpilih ${soal.length}; samakan dengan jumlah soal`);
+    if(v.kkm>v.nilai)return fail(f,'kkm','KKM melebihi nilai maksimum');
+    if(!kelas.length&&!siswa.length){toast('Pilih minimal satu kelas atau siswa.',true);return false}
+    if(v.status==='Aktif'&&DB.settings.tokenWajib&&!v.token)return fail(f,'token','Token wajib untuk ujian aktif');
+    const d={nama:v.nama,mapel,soal,durasi:v.durasi,nilai:v.nilai,kkm:v.kkm,status:v.status,tanggal:v.tanggal,jam:v.jam,token:v.token.toUpperCase(),kelas,siswa};
+    id?Object.assign(p,d):DB.packages.push({id:uid(),...d});done('Paket ujian disimpan.')}});
+  const count=()=>$('#cnt',f).textContent=sel.size+' terpilih';
+  const lock=()=>{if(locked)$$('#ql input,#rnd,#clr',f).forEach(e=>e.disabled=true)};
+  const draw=()=>{const m=f.elements.namedItem('mapel').value;$('#ql',f).innerHTML=checks('q',DB.questions.filter(q=>q.mapel===m).map(q=>[q.id,math(q.teks)+' '+badge(q.level)]),sel);lock();count()};
+  const jumlah=f.elements.namedItem('jumlah');
+  if(locked)f.elements.namedItem('mapel').disabled=jumlah.readOnly=true;
+  f.elements.namedItem('mapel').onchange=()=>{sel.clear();jumlah.value='';draw()};
+  $('#ql',f).onchange=e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);jumlah.value=sel.size;count()};
+  $('#rnd',f).onclick=()=>{const pool=DB.questions.filter(q=>q.mapel===f.elements.namedItem('mapel').value).map(q=>q.id),n=+jumlah.value;if(!pool.length)return toast('Pilih mata pelajaran yang memiliki soal.',true);if(!Number.isInteger(n)||n<1||n>pool.length)return toast(`Isi jumlah soal 1–${pool.length}.`,true);for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}sel.clear();pool.slice(0,n).forEach(x=>sel.add(x));draw();toast(n+' soal diambil acak.')};
+  $('#clr',f).onclick=()=>{sel.clear();jumlah.value='';draw()};
   draw();
 };
-
-
-/* -------------------- HAPUS PAKET -------------------- */
-
-ACT.pkgDel = id => {
-  const p = pkg(id);
-
-  if (!p) {
-    return toast('Paket ujian tidak ditemukan.', true);
-  }
-
-  confirmBox(
-    `Hapus paket <b>${esc(p.nama)}</b> beserta hasil ujiannya?`,
-    () => {
-      DB.packages = DB.packages.filter(p => p.id !== id);
-      DB.results = DB.results.filter(r => r.paket !== id);
-
-      if (F.hp === id) F.hp = '';
-
-      done('Paket dihapus.');
-    }
-  );
+ACT.pkgDel=id=>confirmBox(`Hapus paket <b>${esc(pkg(id).nama)}</b> beserta hasil ujiannya?`,()=>{DB.packages=DB.packages.filter(p=>p.id!==id);DB.results=DB.results.filter(r=>r.paket!==id);['hp'].forEach(k=>{if(F[k]===id)F[k]=''});done('Paket dihapus.')});
+/* ---- Jadwal ---- */
+ROUTES.jadwal=()=>{
+  const rows=DB.packages.filter(p=>match('jq',p.nama,subj(p.mapel).nama)&&eq('js',p.status)&&(!F.jd||p.tanggal===F.jd)).sort((a,b)=>(a.tanggal+a.jam).localeCompare(b.tanggal+b.jam));
+  return head('Jadwal Ujian','Atur tanggal, waktu, durasi, status, dan token',btn('pkgForm','Tambah Ujian','plus','primary'))+
+  `<div class="card"><div class="filters">${fsearch('jq','Cari ujian…')}${fsel('js',STATUS,'Semua status')}${fdateIn('jd','Tanggal ujian')}${btn('jadReset','Reset filter')}</div>`+
+  table('jadwal',['Ujian','Tanggal','Waktu','Durasi','Status','Token','Aksi'],rows.map(p=>{const[h,m]=p.jam.split(':').map(Number),e=(h*60+m+ +p.durasi)%1440;return[`<b>${esc(p.nama)}</b><br><small>${esc(subj(p.mapel).nama)}</small>`,fdate(p.tanggal),`${p.jam}–${String(e/60|0).padStart(2,'0')}:${String(e%60).padStart(2,'0')}`,p.durasi+' mnt',badge(p.status),p.token?`<code>${esc(p.token)}</code>`:'—',`<div class="actions">${ib('schForm',p.id,'edit','Atur jadwal')}${ib('tokNew',p.id,'refresh','Buat token baru')}${p.token?ib('tokCopy',p.id,'copy','Salin token')+ib('tokDel',p.id,'trash','Hapus token','del'):''}</div>`]}))+'</div>';
 };
-
-
-/* =====================================================
-   2. JADWAL UJIAN
-===================================================== */
-
-ROUTES.jadwal = () => {
-  const rows = DB.packages
-    .filter(p =>
-      match('jq', p.nama, subj(p.mapel).nama) &&
-      eq('js', p.status) &&
-      (!F.jd || p.tanggal === F.jd)
-    )
-    .sort((a, b) =>
-      (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam)
-    );
-
-  return (
-    head(
-      'Jadwal Ujian',
-      'Atur tanggal, waktu, durasi, status, dan token',
-      btn('pkgForm', 'Tambah Ujian', 'plus', 'primary')
-    ) +
-
-    `<div class="card">
-      <div class="filters">
-        ${fsearch('jq', 'Cari ujian…')}
-        ${fsel('js', STATUS, 'Semua status')}
-        ${fdateIn('jd', 'Tanggal ujian')}
-        ${btn('jadReset', 'Reset filter')}
-      </div>` +
-
-    table(
-      'jadwal',
-      [
-        'Ujian',
-        'Tanggal',
-        'Waktu',
-        'Durasi',
-        'Status',
-        'Token',
-        'Aksi'
-      ],
-
-      rows.map(p => {
-        const [h, m] = p.jam.split(':').map(Number);
-        const e = (h * 60 + m + Number(p.durasi)) % 1440;
-
-        const selesai =
-          String(e / 60 | 0).padStart(2, '0') +
-          ':' +
-          String(e % 60).padStart(2, '0');
-
-        return [
-          `<b>${esc(p.nama)}</b><br>
-           <small>${esc(subj(p.mapel).nama)}</small>`,
-
-          fdate(p.tanggal),
-          `${p.jam}–${selesai}`,
-          p.durasi + ' mnt',
-          badge(p.status),
-
-          p.token
-            ? `<code>${esc(p.token)}</code>`
-            : '—',
-
-          `<div class="actions">
-            ${ib('schForm', p.id, 'edit', 'Atur jadwal')}
-            ${ib('tokNew', p.id, 'refresh', 'Buat token baru')}
-            ${
-              p.token
-                ? ib('tokCopy', p.id, 'copy', 'Salin token') +
-                  ib('tokDel', p.id, 'trash', 'Hapus token', 'del')
-                : ''
-            }
-          </div>`
-        ];
-      })
-    ) +
-
-    '</div>'
-  );
+ACT.jadReset=()=>{F.jq=F.js=F.jd='';render()};
+ACT.schForm=id=>{const p=pkg(id);modal('Atur Jadwal — '+esc(p.nama),`<div class="form">${field('tanggal','Tanggal',p.tanggal,{type:'date'})}${field('jam','Waktu mulai',p.jam,{type:'time'})}${field('durasi','Durasi (menit)',p.durasi,{type:'number',attr:'min="5" max="300"'})}${field('status','Status',p.status,{type:'select',options:STATUS})}</div>`,{ok:'Simpan',onOk:f=>{const v=read(f);if(!v)return false;if(v.status==='Aktif'&&DB.settings.tokenWajib&&!p.token)return fail(f,'status','Buat token terlebih dahulu');Object.assign(p,v);done('Jadwal diperbarui.')}})};
+ACT.tokNew=id=>confirmBox('Buat token baru? Token lama akan diganti.',()=>{pkg(id).token=token();done('Token baru: '+pkg(id).token)},'Buat token');
+ACT.tokDel=id=>{if(pkg(id).status==='Aktif'&&DB.settings.tokenWajib)return toast('Token wajib selama ujian aktif.',true);confirmBox('Hapus token ujian ini?',()=>{pkg(id).token='';done('Token dihapus.')})};
+ACT.tokCopy=id=>{const t=pkg(id).token,no=()=>toast('Salin manual: '+t);navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Token disalin.'),no):no()};
+/* ---- Hasil ---- */
+const filtered=x=>DB.results.filter(r=>{const s=stu(r.siswa),p=pkg(r.paket);return s&&p&&match(x+'q',s.nama,s.nis)&&eq(x+'k',s.kelas)&&eq(x+'m',p.mapel)&&eq(x+'p',p.id)&&(!F[x+'a']||r.tanggal>=F[x+'a'])&&(!F[x+'b']||r.tanggal<=F[x+'b'])});
+const summary=rs=>{const n=rs.map(r=>score(r).nilai);return`<div class="grid">${[['Hasil ujian',n.length],['Rata-rata',n.length?(n.reduce((a,b)=>a+b,0)/n.length).toFixed(1):'-'],['Tertinggi',n.length?Math.max(...n):'-'],['Terendah',n.length?Math.min(...n):'-'],['Lulus KKM',rs.filter(r=>score(r).ket==='Lulus').length]].map(a=>`<div class="card stat"><div><b>${a[1]}</b><span>${a[0]}</span></div></div>`).join('')}</div>`};
+const resRows=rs=>rs.map(r=>({r,s:stu(r.siswa),p:pkg(r.paket),x:score(r)}));
+ROUTES.hasil=()=>{const rs=filtered('h');
+  return head('Hasil Ujian','Nilai dihitung otomatis dari jawaban dan kunci (data contoh)')+
+  `<div class="filters">${fsearch('hq','Cari nama atau NIS…')}${fsel('hk',DB.classes,'Semua kelas')}${fsel('hm',mapelOpt(),'Semua mapel')}${fsel('hp',DB.packages.map(p=>[p.id,p.nama]),'Semua paket')}</div>${summary(rs)}<div class="card">`+
+  table('hasil',['Siswa','Kelas','Paket','Benar','Salah','Kosong','Nilai','Ket.','Aksi'],resRows(rs).map(({r,s,p,x})=>[`<b>${esc(s.nama)}</b>`,esc(s.kelas),`${esc(p.nama)}<br><small>${esc(subj(p.mapel).nama)}</small>`,x.b,x.s,x.k,`<b>${x.nilai}</b>`,badge(x.ket),ib('resView',r.id,'eye','Detail jawaban')]),10)+'</div>';
 };
-
-
-ACT.jadReset = () => {
-  F.jq = '';
-  F.js = '';
-  F.jd = '';
-  render();
+ACT.resView=id=>{const r=DB.results.find(x=>x.id===id),x=score(r),s=stu(r.siswa);modal('Detail Hasil — '+esc(s.nama),`<p style="margin-bottom:12px">${esc(pkg(r.paket).nama)} · ${fdate(r.tanggal)}<br>Benar ${x.b} · Salah ${x.s} · Kosong ${x.k} · Nilai <b>${x.nilai}</b> ${badge(x.ket)}</p>`+r.soal.map((qid,i)=>{const q=DB.questions.find(q=>q.id===qid),a=r.jawab[i];return`<div class="question"><b>${i+1}.</b> ${math(q.teks)}<ul class="opts">${q.opsi.map((o,j)=>`<li class="${j===r.kunci[i]?'key':j===a?'wrong':''}">${'ABCDE'[j]}. ${math(o)}${j===r.kunci[i]?' ✓ kunci':''}${j===a?' ← jawaban siswa':''}</li>`).join('')}</ul>${a==null?'<span class="badge amber">Tidak dijawab</span>':''}<p>${math(q.bahasan)}</p></div>`}).join(''),{wide:true})};
+/* ---- Laporan ---- */
+function recap(rs){const m={};rs.forEach(r=>(m[r.siswa]??=[]).push(score(r).nilai));return Object.entries(m).map(([id,n])=>{const s=stu(id);return[s.nama,s.nis,s.kelas,n.length,+(n.reduce((a,b)=>a+b,0)/n.length).toFixed(1),Math.max(...n),Math.min(...n)]})}
+const RH=['Nama','NIS','Kelas','Jumlah Ujian','Rata-rata','Tertinggi','Terendah'], DH=['Tanggal','Nama','NIS','Kelas','Mapel','Paket','Benar','Salah','Kosong','Nilai','Keterangan'];
+const detail=rs=>resRows(rs).map(({r,s,p,x})=>[r.tanggal,s.nama,s.nis,s.kelas,subj(p.mapel).nama,p.nama,x.b,x.s,x.k,x.nilai,x.ket]);
+ROUTES.laporan=()=>{const rs=filtered('l'),rekap=F.tab!=='detail';
+  return head('Laporan','Laporan hasil ujian dan rekap nilai siswa',btn('repCsv','Ekspor CSV (Excel)','down','primary')+btn('print','Cetak / PDF','file'))+
+  `<div class="filters">${fsel('lk',DB.classes,'Semua kelas')}${fsel('lm',mapelOpt(),'Semua mapel')}${fdateIn('la','Dari tanggal')}${fdateIn('lb','Sampai tanggal')}${btn('repReset','Reset filter')}</div><div class="tabs">${btn('tab','Rekap Nilai Siswa','',rekap?'active':'','rekap')}${btn('tab','Laporan Hasil Ujian','',rekap?'':'active','detail')}</div>${summary(rs)}<div class="card">`+
+  (rekap?table('rekap',RH,recap(rs).map(r=>r.map(esc)),50):table('lap',DH,detail(rs).map(r=>r.map(esc)),50))+'</div>';
 };
+ACT.tab=t=>{F.tab=t;render()};
+ACT.repReset=()=>{['lk','lm','la','lb'].forEach(k=>F[k]='');render()};
+ACT.repCsv=()=>{if(F.la&&F.lb&&F.la>F.lb)return toast('Periode tanggal tidak valid.',true);const rs=filtered('l');if(!rs.length)return toast('Tidak ada data untuk diekspor.',true);F.tab==='detail'?csv('laporan-hasil-ujian.csv',[DH,...detail(rs)]):csv('rekap-nilai.csv',[RH,...recap(rs)])};
+ACT.print=()=>window.print();
 
+;
 
-/* -------------------- ATUR JADWAL -------------------- */
-
-ACT.schForm = id => {
-  const p = pkg(id);
-
-  if (!p) {
-    return toast('Paket ujian tidak ditemukan.', true);
-  }
-
-  modal(
-    'Atur Jadwal — ' + esc(p.nama),
-
+/* ---- Penugasan Guru Pengawas ---- */
+const guruById=id=>DB.guru.find(g=>g.id===id);
+const tugasById=id=>DB.tugas.find(t=>t.id===id);
+ROUTES.pengawas=()=>{
+  if(!Array.isArray(DB.tugas))DB.tugas=[];
+  if(!Array.isArray(DB.guru))DB.guru=[];
+  const rows=DB.tugas.filter(t=>{
+    const g=guruById(t.guru),p=pkg(t.paket);
+    return match('tq',g?.nama||'',p?.nama||'',t.kelas||'')&&eq('tg',t.guru)&&eq('tp',t.paket)&&eq('tk',t.kelas);
+  });
+  const aktif=DB.guru.filter(g=>g.status==='Aktif').length;
+  return head('Penugasan Pengawas','Tetapkan guru pengawas untuk paket ujian dan kelas tertentu.',btn('taskForm','Tambah Penugasan','plus','primary'))+
+  `<div class="grid">
+    <div class="card stat"><div><b>${DB.tugas.length}</b><span>Total penugasan</span></div></div>
+    <div class="card stat"><div><b>${aktif}</b><span>Guru aktif</span></div></div>
+    <div class="card stat"><div><b>${new Set(DB.tugas.map(t=>t.guru)).size}</b><span>Guru mendapat tugas</span></div></div>
+  </div>
+  <div class="card"><div class="filters">${fsearch('tq','Cari guru, ujian, atau kelas…')}${fsel('tg',DB.guru.map(g=>[g.id,g.nama]),'Semua guru')}${fsel('tp',DB.packages.map(p=>[p.id,p.nama]),'Semua paket')}${fsel('tk',DB.classes,'Semua kelas')}</div>`+
+  table('pengawas',['Guru Pengawas','Paket Ujian','Kelas','Jadwal','Status Guru','Aksi'],rows.map(t=>{
+    const g=guruById(t.guru),p=pkg(t.paket);
+    return [g?`<b>${esc(g.nama)}</b><br><small>${esc(g.nip)}</small>`:'<span class="badge red">Guru tidak ditemukan</span>',
+      p?`<b>${esc(p.nama)}</b><br><small>${esc(subj(p.mapel).nama)}</small>`:'<span class="badge red">Paket tidak ditemukan</span>',
+      esc(t.kelas),p?`${fdate(p.tanggal)} · ${esc(p.jam)}`:'—',g?badge(g.status):'—',
+      `<div class="actions">${ib('taskForm',t.id,'edit','Edit penugasan')}${ib('taskDel',t.id,'trash','Hapus penugasan','del')}</div>`];
+  }))+'</div>';
+};
+ACT.taskForm=id=>{
+  const t=tugasById(id)||{guru:'',paket:'',kelas:''};
+  const guruOpts=DB.guru.map(g=>[g.id,g.nama+(g.status==='Aktif'?'':' (Nonaktif)')]);
+  const paketOpts=DB.packages.map(p=>[p.id,p.nama]);
+  const allowedClasses=()=>{const p=pkg($('#modals select[name="paket"]')?.value||t.paket);return p?.kelas||[]};
+  const f=modal(id?'Edit Penugasan Pengawas':'Tambah Penugasan Pengawas',
     `<div class="form">
-      ${field('tanggal', 'Tanggal', p.tanggal, { type: 'date' })}
-      ${field('jam', 'Waktu mulai', p.jam, { type: 'time' })}
-      ${field('durasi', 'Durasi (menit)', p.durasi, {
-        type: 'number',
-        attr: 'min="5" max="300"'
-      })}
-      ${field('status', 'Status', p.status, {
-        type: 'select',
-        options: STATUS
-      })}
+      ${field('guru','Guru pengawas',t.guru,{type:'select',options:guruOpts,blank:'Pilih guru…'})}
+      ${field('paket','Paket ujian',t.paket,{type:'select',options:paketOpts,blank:'Pilih paket…'})}
+      <div class="field full"><label for="taskKelas">Kelas yang diawasi</label><select id="taskKelas" name="kelas" data-req></select><span class="hint">Kelas mengikuti daftar peserta pada paket ujian yang dipilih.</span></div>
     </div>`,
-
-    {
-      ok: 'Simpan',
-
-      onOk: f => {
-        const v = read(f);
-
-        if (!v) return false;
-
-        if (v.status === 'Aktif' && !p.token) {
-          p.token = token();
-        }
-
-        if (v.status === 'Terjadwal' && !p.token) {
-          p.token = token();
-        }
-
-        if (v.status === 'Draf' || v.status === 'Selesai') {
-          p.token = '';
-        }
-
-        Object.assign(p, v);
-
-        done(
-          p.token
-            ? 'Jadwal diperbarui. Token: ' + p.token
-            : 'Jadwal diperbarui.'
-        );
-      }
-    }
-  );
-};
-
-
-/* -------------------- TOKEN UJIAN -------------------- */
-
-ACT.tokNew = id => {
-  const p = pkg(id);
-
-  if (!p) {
-    return toast('Paket ujian tidak ditemukan.', true);
-  }
-
-  confirmBox(
-    'Buat token baru? Token lama akan diganti.',
-    () => {
-      p.token = token();
-      done('Token baru: ' + p.token);
-    },
-    'Buat token'
-  );
-};
-
-
-ACT.tokDel = id => {
-  const p = pkg(id);
-
-  if (!p) {
-    return toast('Paket ujian tidak ditemukan.', true);
-  }
-
-  if (
-    p.status === 'Aktif' &&
-    DB.settings.tokenWajib
-  ) {
-    return toast('Token wajib selama ujian aktif.', true);
-  }
-
-  confirmBox(
-    'Hapus token ujian ini?',
-    () => {
-      p.token = '';
-      done('Token dihapus.');
-    }
-  );
-};
-
-
-ACT.tokCopy = id => {
-  const p = pkg(id);
-
-  if (!p || !p.token) {
-    return toast('Token tidak ditemukan.', true);
-  }
-
-  const t = p.token;
-  const no = () => toast('Salin manual: ' + t);
-
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(t)
-      .then(
-        () => toast('Token disalin.'),
-        no
-      );
-  } else {
-    no();
-  }
-};
-
-
-/* =====================================================
-   3. HASIL UJIAN
-===================================================== */
-
-const filtered = x =>
-  DB.results.filter(r => {
-    const s = stu(r.siswa);
-    const p = pkg(r.paket);
-
-    return (
-      s &&
-      p &&
-      match(x + 'q', s.nama, s.nis) &&
-      eq(x + 'k', s.kelas) &&
-      eq(x + 'm', p.mapel) &&
-      eq(x + 'p', p.id) &&
-      (!F[x + 'a'] || r.tanggal >= F[x + 'a']) &&
-      (!F[x + 'b'] || r.tanggal <= F[x + 'b'])
-    );
-  });
-
-
-/* -------------------- RINGKASAN NILAI -------------------- */
-
-const summary = rs => {
-  const n = rs.map(r => score(r).nilai);
-
-  return `
-    <div class="grid">
-      ${
-        [
-          ['Hasil ujian', n.length],
-
-          [
-            'Rata-rata',
-            n.length
-              ? (n.reduce((a, b) => a + b, 0) / n.length).toFixed(1)
-              : '-'
-          ],
-
-          ['Tertinggi', n.length ? Math.max(...n) : '-'],
-          ['Terendah', n.length ? Math.min(...n) : '-'],
-
-          [
-            'Lulus KKM',
-            rs.filter(r => score(r).ket === 'Lulus').length
-          ]
-        ].map(a => `
-          <div class="card stat">
-            <div>
-              <b>${a[1]}</b>
-              <span>${a[0]}</span>
-            </div>
-          </div>
-        `).join('')
-      }
-    </div>
-  `;
-};
-
-
-const resRows = rs =>
-  rs.map(r => ({
-    r,
-    s: stu(r.siswa),
-    p: pkg(r.paket),
-    x: score(r)
-  }));
-
-
-/* -------------------- HALAMAN HASIL -------------------- */
-
-ROUTES.hasil = () => {
-  const rs = filtered('h');
-
-  return (
-    head(
-      'Hasil Ujian',
-      'Nilai dihitung otomatis dari jawaban dan kunci'
-    ) +
-
-    `<div class="filters">
-      ${fsearch('hq', 'Cari nama atau NIS…')}
-      ${fsel('hk', DB.classes, 'Semua kelas')}
-      ${fsel('hm', mapelOpt(), 'Semua mapel')}
-      ${fsel('hp', DB.packages.map(p => [p.id, p.nama]), 'Semua paket')}
-    </div>` +
-
-    summary(rs) +
-
-    `<div class="card">` +
-
-    table(
-      'hasil',
-      [
-        'Siswa',
-        'Kelas',
-        'Paket',
-        'Benar',
-        'Salah',
-        'Kosong',
-        'Nilai',
-        'Ket.',
-        'Aksi'
-      ],
-
-      resRows(rs).map(({ r, s, p, x }) => [
-        `<b>${esc(s.nama)}</b>`,
-        esc(s.kelas),
-        `${esc(p.nama)}<br><small>${esc(subj(p.mapel).nama)}</small>`,
-        x.b,
-        x.s,
-        x.k,
-        `<b>${x.nilai}</b>`,
-        badge(x.ket),
-        ib('resView', r.id, 'eye', 'Detail jawaban')
-      ]),
-
-      10
-    ) +
-
-    '</div>'
-  );
-};
-
-
-/* -------------------- DETAIL HASIL -------------------- */
-
-ACT.resView = id => {
-  const r = DB.results.find(x => x.id === id);
-
-  if (!r) {
-    return toast('Hasil ujian tidak ditemukan.', true);
-  }
-
-  const x = score(r);
-  const s = stu(r.siswa);
-  const p = pkg(r.paket);
-
-  if (!s || !p) {
-    return toast('Data siswa atau paket tidak ditemukan.', true);
-  }
-
-  modal(
-    'Detail Hasil — ' + esc(s.nama),
-
-    `<p style="margin-bottom:12px">
-      ${esc(p.nama)} · ${fdate(r.tanggal)}
-      <br>
-      Benar ${x.b} · Salah ${x.s} · Kosong ${x.k}
-      · Nilai <b>${x.nilai}</b> ${badge(x.ket)}
-    </p>` +
-
-    r.soal.map((qid, i) => {
-      const q = DB.questions.find(q => q.id === qid);
-      const a = r.jawab[i];
-
-      if (!q) {
-        return `
-          <div class="question">
-            <b>${i + 1}.</b> Soal tidak ditemukan.
-          </div>
-        `;
-      }
-
-      return `
-        <div class="question">
-          <b>${i + 1}.</b> ${math(q.teks)}
-
-          <ul class="opts">
-            ${
-              q.opsi.map((o, j) => `
-                <li class="${
-                  j === r.kunci[i]
-                    ? 'key'
-                    : j === a
-                      ? 'wrong'
-                      : ''
-                }">
-                  ${'ABCDE'[j]}. ${math(o)}
-                  ${j === r.kunci[i] ? ' ✓ kunci' : ''}
-                  ${j === a ? ' ← jawaban siswa' : ''}
-                </li>
-              `).join('')
-            }
-          </ul>
-
-          ${
-            a == null
-              ? '<span class="badge amber">Tidak dijawab</span>'
-              : ''
-          }
-
-          <p>${math(q.bahasan || '')}</p>
-        </div>
-      `;
-    }).join(''),
-
-    { wide: true }
-  );
-};
-
-
-/* =====================================================
-   4. LAPORAN
-===================================================== */
-
-function recap(rs) {
-  const m = {};
-
-  rs.forEach(r => {
-    (m[r.siswa] ??= []).push(score(r).nilai);
-  });
-
-  return Object.entries(m)
-    .map(([sid, vals]) => {
-      const s = stu(sid);
-      if (!s) return null;
-
-      const avg = Math.round(
-        (vals.reduce((a, b) => a + b, 0) / vals.length) * 10
-      ) / 10;
-
-      return {
-        s,
-        jumlah: vals.length,
-        avg,
-        min: Math.min(...vals),
-        max: Math.max(...vals),
-        ket: avg >= DB.settings.kkm ? 'Lulus' : 'Remedial'
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.avg - a.avg);
-}
-
-ROUTES.laporan = () => {
-  const rs = filtered('l');
-  const rows = recap(rs);
-
-  return (
-    head(
-      'Laporan',
-      'Rekapitulasi nilai siswa dan ekspor laporan hasil ujian',
-      btn('lapExport', 'Ekspor Rekap CSV', 'down') +
-      btn('lapDetailExport', 'Ekspor Detail CSV', 'down') +
-      btn('lapPrint', 'Cetak Laporan', 'file', 'primary')
-    ) +
-
-    `<div class="filters">
-      ${fsearch('lq', 'Cari nama atau NIS…')}
-      ${fsel('lk', DB.classes, 'Semua kelas')}
-      ${fsel('lm', mapelOpt(), 'Semua mapel')}
-      ${fsel('lp', DB.packages.map(p => [p.id, p.nama]), 'Semua paket')}
-      ${fdateIn('la', 'Dari tanggal')}
-      ${fdateIn('lb', 'Sampai tanggal')}
-    </div>` +
-
-    summary(rs) +
-
-    `<div class="card">
-      <h3>Rekapitulasi Nilai per Siswa</h3>` +
-
-    table(
-      'laporan',
-      [
-        'Peringkat',
-        'Siswa',
-        'NIS',
-        'Kelas',
-        'Jumlah Ujian',
-        'Terendah',
-        'Tertinggi',
-        'Rata-rata',
-        'Status'
-      ],
-      rows.map((row, idx) => [
-        `<b>#${idx + 1}</b>`,
-        `<b>${esc(row.s.nama)}</b>`,
-        esc(row.s.nis),
-        esc(row.s.kelas),
-        row.jumlah,
-        row.min,
-        row.max,
-        `<b>${row.avg}</b>`,
-        badge(row.ket)
-      ]),
-      10
-    ) +
-
-    '</div>'
-  );
-};
-
-ACT.lapExport = () => {
-  const rows = recap(filtered('l'));
-  csv(
-    'rekap-laporan-ujian.csv',
-    [
-      ['Peringkat', 'Nama Siswa', 'NIS', 'Kelas', 'Jumlah Ujian', 'Nilai Terendah', 'Nilai Tertinggi', 'Rata-rata', 'Status'],
-      ...rows.map((r, i) => [
-        i + 1,
-        r.s.nama,
-        r.s.nis,
-        r.s.kelas,
-        r.jumlah,
-        r.min,
-        r.max,
-        r.avg,
-        r.ket
-      ])
-    ]
-  );
-};
-
-ACT.lapDetailExport = () => {
-  const rows = resRows(filtered('l'));
-  csv(
-    'detail-hasil-ujian.csv',
-    [
-      ['Nama Siswa', 'NIS', 'Kelas', 'Paket Ujian', 'Mata Pelajaran', 'Tanggal', 'Benar', 'Salah', 'Kosong', 'Nilai', 'Keterangan'],
-      ...rows.map(({ r, s, p, x }) => [
-        s.nama,
-        s.nis,
-        s.kelas,
-        p.nama,
-        subj(p.mapel).nama,
-        r.tanggal,
-        x.b,
-        x.s,
-        x.k,
-        x.nilai,
-        x.ket
-      ])
-    ]
-  );
-};
-
-ACT.lapPrint = () => {
-  window.print();
-};
-
-/* ==========================================
-   PENGATURAN DAN PROFIL ADMIN
-   SYKLLM CBT
-========================================== */
-
-/* ---- KONFIGURASI PENGATURAN ---- */
-
-const SET = {
-  identitas: [
-    'Identitas Sistem',
-    [
-      ['namaSistem', 'Nama sistem'],
-      ['sekolah', 'Subjudul / nama sekolah'],
-      ['tahun', 'Tahun ajaran'],
-      ['semester', 'Semester', ['Ganjil', 'Genap']]
-    ]
-  ],
-
-  ujian: [
-    'Ujian',
-    [
-      ['durasi', 'Durasi default (menit)', 'number', 'min="5" max="300"'],
-      ['kkm', 'KKM default', 'number', 'min="0" max="100"'],
-      ['acakSoal', 'Acak urutan soal', 'check'],
-      ['acakOpsi', 'Acak pilihan jawaban', 'check'],
-      ['tampilNilai', 'Tampilkan nilai ke siswa', 'check']
-    ]
-  ],
-
-  keamanan: [
-    'Keamanan',
-    [
-      ['tokenWajib', 'Wajibkan token untuk ujian aktif', 'check'],
-      ['sesiTunggal', 'Satu akun satu perangkat', 'check'],
-      ['batasLogin', 'Batas gagal login', 'number', 'min="3" max="10"'],
-      ['timeout', 'Batas sesi tidak aktif (menit)', 'number', 'min="5" max="240"'],
-      ['minPass', 'Panjang minimal kata sandi', 'number', 'min="6" max="32"']
-    ]
-  ],
-
-  akun: [
-    'Akun',
-    [
-      ['bahasa', 'Bahasa antarmuka', ['Indonesia']],
-      ['notifEmail', 'Notifikasi email', 'check']
-    ]
-  ]
-};
-
-
-/* ==========================================
-   ROUTE PENGATURAN
-========================================== */
-
-ROUTES.pengaturan = () => {
-  const t = SET[F.st] ? F.st : 'identitas';
-  const d = DB.settings;
-
-  return head(
-    'Pengaturan Sistem',
-    'Kelola identitas, pelaksanaan ujian, keamanan, dan akun sistem.'
-  ) +
-
-  `<div class="tabs">
-    ${Object.entries(SET).map(([k, v]) =>
-      btn(
-        'stab',
-        v[0],
-        '',
-        k === t ? 'active' : '',
-        k
-      )
-    ).join('')}
-  </div>
-
-  <div class="card" style="max-width:720px">
-
-    <h3>${SET[t][0]}</h3>
-
-    <form id="setForm" novalidate>
-
-      <div class="form">
-
-        ${SET[t][1].map(([n, l, ty, at]) => {
-
-          if (ty === 'check') {
-            return `
-              <div class="field switch full">
-                <label for="c_${n}">${l}</label>
-                <input
-                  id="c_${n}"
-                  type="checkbox"
-                  name="${n}"
-                  ${d[n] ? 'checked' : ''}
-                >
-              </div>
-            `;
-          }
-
-          if (Array.isArray(ty)) {
-            return field(n, l, d[n], {
-              type: 'select',
-              options: ty,
-              full: true
-            });
-          }
-
-          return field(n, l, d[n], {
-            type: ty || 'text',
-            attr: at || '',
-            full: true
-          });
-
-        }).join('')}
-
-      </div>
-
-      <br>
-
-      <button type="submit" class="btn primary">
-        Simpan Pengaturan
-      </button>
-
-    </form>
-  </div>
-
-  ${
-    t === 'akun'
-      ? `
-        <div class="card" style="max-width:720px">
-          <h3>Akun Administrator</h3>
-          <p>Kelola informasi akun administrator.</p>
-          <br>
-          ${btn('go', 'Buka Profil Admin', 'user', 'primary', 'profil')}
-        </div>
-      `
-      : ''
-  }`;
-};
-
-
-/* ---- SIMPAN PENGATURAN ---- */
-
-ROUTES.pengaturan.after = () => {
-  const form = $('#setForm');
-
-  if (!form) return;
-
-  form.onsubmit = e => {
-    e.preventDefault();
-
-    const f = e.target;
-    const v = read(f);
-
-    if (!v) return;
-
-    // Validasi angka
-    const numeric = [
-      'durasi',
-      'kkm',
-      'batasLogin',
-      'timeout',
-      'minPass'
-    ];
-
-    const limits = {
-      durasi: [5, 300],
-      kkm: [0, 100],
-      batasLogin: [3, 10],
-      timeout: [5, 240],
-      minPass: [6, 32]
-    };
-
-    for (const n of numeric) {
-      if (v[n] === undefined) continue;
-
-      const value = Number(v[n]);
-      const [min, max] = limits[n];
-
-      if (!Number.isInteger(value) || value < min || value > max) {
-        return fail(
-          f,
-          n,
-          `${n} harus berada antara ${min} dan ${max}`
-        );
-      }
-
-      v[n] = value;
-    }
-
-    // Membaca nilai checkbox
-    $$('[type="checkbox"]', f).forEach(c => {
-      v[c.name] = c.checked;
-    });
-
-    // Simpan ke database
-    Object.assign(DB.settings, v);
-
-    done('Pengaturan berhasil disimpan.');
+    {ok:'Simpan Penugasan',onOk:f=>{
+      const v=read(f);if(!v)return false;
+      const g=guruById(v.guru),p=pkg(v.paket);
+      if(!g)return fail(f,'guru','Pilih guru yang tersedia');
+      if(g.status!=='Aktif')return fail(f,'guru','Guru nonaktif tidak dapat diberi penugasan');
+      if(!p)return fail(f,'paket','Pilih paket ujian');
+      if(!p.kelas?.includes(v.kelas))return fail(f,'kelas','Kelas tidak termasuk dalam paket ujian');
+      const duplicate=DB.tugas.some(x=>x.id!==id&&x.guru===v.guru&&x.paket===v.paket&&x.kelas===v.kelas);
+      if(duplicate)return fail(f,'kelas','Penugasan guru, paket, dan kelas tersebut sudah ada');
+      id?Object.assign(t,v):DB.tugas.push({id:uid(),...v});
+      done('Penugasan pengawas disimpan.');
+    }});
+  const kelas=f.elements.namedItem('kelas');
+  const drawKelas=()=>{
+    const old=kelas.value||t.kelas,opts=allowedClasses();
+    kelas.innerHTML=opt(opts,opts.includes(old)?old:'','Pilih kelas…');
+    kelas.disabled=!opts.length;
   };
+  f.elements.namedItem('paket').addEventListener('change',drawKelas);
+  drawKelas();
+};
+ACT.taskDel=id=>{
+  const t=tugasById(id);if(!t)return;
+  const g=guruById(t.guru),p=pkg(t.paket);
+  confirmBox(`Hapus penugasan ${esc(g?.nama||'guru')} untuk ${esc(p?.nama||'paket ujian')} kelas ${esc(t.kelas)}?`,()=>{
+    DB.tugas=DB.tugas.filter(x=>x.id!==id);
+    done('Penugasan pengawas dihapus.');
+  },'Hapus');
 };
 
-
-/* ---- PINDAH TAB PENGATURAN ---- */
-
-ACT.stab = t => {
-  if (!SET[t]) return;
-
-  F.st = t;
-  render();
+/* Pengaturan dan Profil */
+const SET={identitas:['Identitas Sistem',[['namaSistem','Nama sistem'],['sekolah','Subjudul / nama sekolah'],['tahun','Tahun ajaran'],['semester','Semester',['Ganjil','Genap']]]],
+ ujian:['Ujian',[['durasi','Durasi default (menit)','number','min="5" max="300"'],['kkm','KKM default','number','min="0" max="100"'],['acakSoal','Acak urutan soal','check'],['acakOpsi','Acak pilihan jawaban','check'],['tampilNilai','Tampilkan nilai ke siswa','check'],['aturanKunci','Waktu pengerjaan saat peserta dikunci pengawas',['Dijeda','Tetap berjalan']]]],
+ keamanan:['Keamanan',[['tokenWajib','Wajibkan token untuk ujian aktif','check'],['sesiTunggal','Satu akun satu perangkat','check'],['batasLogin','Batas gagal login','number','min="3" max="10"'],['timeout','Batas sesi tidak aktif (menit)','number','min="5" max="240"'],['minPass','Panjang minimal kata sandi','number','min="6" max="32"']]],
+ akun:['Akun',[['bahasa','Bahasa antarmuka',['Indonesia']],['notifEmail','Notifikasi email','check']]]};
+ROUTES.pengaturan=()=>{const t=F.st||'identitas',d=DB.settings;
+  return head('Pengaturan Sistem','Opsi pelaksanaan ujian dan keamanan login baru berlaku setelah backend dan aplikasi siswa tersedia')+
+  `<div class="tabs">${Object.entries(SET).map(([k,v])=>btn('stab',v[0],'',k===t?'active':'',k)).join('')}</div><div class="card" style="max-width:720px"><form id="setForm" novalidate><div class="form">${SET[t][1].map(([n,l,ty,at])=>ty==='check'?`<div class="field switch full"><label for="c_${n}">${l}</label><input id="c_${n}" type="checkbox" name="${n}" ${d[n]?'checked':''}></div>`:Array.isArray(ty)?field(n,l,d[n],{type:'select',options:ty,full:true}):field(n,l,d[n],{type:ty,attr:at,full:true})).join('')}</div><br><button class="btn primary">Simpan Pengaturan</button></form></div>`+
+  (t==='akun'?`<div class="card" style="max-width:720px"><h3>Akun admin & data demo</h3><div class="actions">${btn('go','Buka Profil Admin','user','','profil')}${btn('reset','Reset data contoh','trash','del')}</div></div>`:'');
 };
+ROUTES.pengaturan.after=()=>{$('#setForm').onsubmit=e=>{e.preventDefault();const f=e.target,v=read(f);if(!v)return;$$('[type=checkbox]',f).forEach(c=>v[c.name]=c.checked);Object.assign(DB.settings,v);done('Pengaturan disimpan.')}};
+ACT.stab=t=>{F.st=t;render()};
+ACT.reset=()=>confirmBox('Semua perubahan akan hilang dan data contoh dipulihkan.',()=>{DB=seed();Object.keys(F).forEach(k=>{if(k!=='st')F[k]=''});done('Data contoh dipulihkan.')},'Ya, reset');
+ROUTES.profil=()=>{const a=DB.admin;return head('Profil Admin','Informasi dan keamanan akun')+
+ `<div class="grid two"><div class="card" style="text-align:center"><div class="avatar lg">${initials()}</div><h3>${esc(a.nama)}</h3><p>${esc(a.email)}<br>${esc(a.jabatan)} · ${esc(a.telp)}<br><small>Kata sandi terakhir diubah: ${esc(a.passChanged)}</small></p><br>${btn('profEdit','Edit Profil','edit','primary')}</div>
+ <div class="card"><h3>Ganti Kata Sandi</h3><form id="passForm" novalidate><div class="form">${field('lama','Kata sandi saat ini','',{type:'password',full:true})}${field('baru','Kata sandi baru','',{type:'password',full:true,hint:'Mengandung huruf dan angka'})}${field('ulang','Ulangi kata sandi baru','',{type:'password',full:true})}</div><br><button class="btn primary">Ganti Kata Sandi</button></form></div></div>`};
+ROUTES.profil.after=()=>{$('#passForm').onsubmit=e=>{e.preventDefault();const f=e.target,v=read(f);if(!v)return;if(v.baru.length<DB.settings.minPass||!/[a-z]/i.test(v.baru)||!/\d/.test(v.baru))return fail(f,'baru',`Minimal ${DB.settings.minPass} karakter, huruf dan angka`);if(v.baru===v.lama)return fail(f,'baru','Harus berbeda dari yang lama');if(v.baru!==v.ulang)return fail(f,'ulang','Tidak sama');DB.admin.passChanged=new Date().toLocaleString('id-ID');done('Simulasi berhasil. Kata sandi tidak disimpan (belum ada backend).')}};
+ACT.profEdit=()=>modal('Edit Profil',`<div class="form">${field('nama','Nama',DB.admin.nama,{full:true})}${field('email','Email',DB.admin.email,{type:'email',full:true})}${field('telp','No. telepon',DB.admin.telp,{full:true,required:false})}</div>`,{ok:'Simpan',onOk:f=>{const v=read(f);if(!v)return false;Object.assign(DB.admin,v);done('Profil diperbarui.')}});
 
-
-/* ==========================================
-   PROFIL ADMIN
-========================================== */
-
-ROUTES.profil = () => {
-  const a = DB.admin;
-
-  return head(
-    'Profil Admin',
-    'Informasi dan pengelolaan akun administrator.'
-  ) +
-
-  `<div class="grid two">
-
-    <!-- INFORMASI PROFIL -->
-
-    <div class="card" style="text-align:center">
-
-      <div class="avatar lg">
-        ${initials()}
-      </div>
-
-      <h3>${esc(a.nama)}</h3>
-
-      <p>
-        ${esc(a.email)}
-        <br>
-        ${esc(a.jabatan)}
-        ·
-        ${esc(a.telp || '-')}
-        <br>
-        <small>
-          Kata sandi terakhir diubah:
-          ${esc(a.passChanged || 'Belum pernah')}
-        </small>
-      </p>
-
-      <br>
-
-      ${btn('profEdit', 'Edit Profil', 'edit', 'primary')}
-
-    </div>
-
-
-    <!-- KEAMANAN AKUN -->
-
-    <div class="card">
-
-      <h3>Keamanan Akun</h3>
-
-      <p>
-        Penggantian kata sandi belum tersedia karena sistem
-        autentikasi backend belum terhubung.
-      </p>
-
-      <br>
-
-      <div class="empty">
-        Fitur ganti kata sandi akan diaktifkan
-        setelah backend tersedia.
-      </div>
-
-    </div>
-
-  </div>`;
-};
-
-
-/* ==========================================
-   EDIT PROFIL ADMIN
-========================================== */
-
-ACT.profEdit = () => {
-
-  modal(
-    'Edit Profil',
-
-    `<div class="form">
-
-      ${field(
-        'nama',
-        'Nama lengkap',
-        DB.admin.nama,
-        { full: true }
-      )}
-
-      ${field(
-        'email',
-        'Email',
-        DB.admin.email,
-        { type: 'email', full: true }
-      )}
-
-      ${field(
-        'telp',
-        'Nomor telepon',
-        DB.admin.telp || '',
-        { full: true }
-      )}
-
-    </div>`,
-
-    {
-      ok: 'Simpan',
-
-      onOk: f => {
-
-        const v = read(f);
-
-        if (!v) return false;
-
-        v.nama = v.nama.trim();
-        v.email = v.email.trim();
-        v.telp = v.telp.trim();
-
-        if (!v.nama) {
-          return fail(f, 'nama', 'Nama wajib diisi.');
-        }
-
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) {
-          return fail(f, 'email', 'Format email tidak valid.');
-        }
-
-        Object.assign(DB.admin, v);
-
-        done('Profil administrator berhasil diperbarui.');
-      }
-    }
-  );
-};
-
-/* ==========================================
-   NAVIGASI, HEADER, DAN EVENT GLOBAL
-   Portal Admin CBT - Sykllm
-========================================== */
-
-/* 1. DAFTAR MENU */
-const MENU = [
-  ['dashboard', 'Dashboard', 'home'],
-  ['siswa', 'Data Siswa', 'users'],
-  ['mapel', 'Mata Pelajaran', 'book'],
-  ['soal', 'Bank Soal', 'bank'],
-  ['paket', 'Paket Ujian', 'pack'],
-  ['jadwal', 'Jadwal Ujian', 'cal'],
-  ['hasil', 'Hasil Ujian', 'chart'],
-  ['laporan', 'Laporan', 'file'],
-  ['pengaturan', 'Pengaturan Sistem', 'gear'],
-  ['profil', 'Profil Admin', 'user']
-];
-
-
-/* 2. SISTEM ROUTING */
-const route = () => {
-  const current = location.hash.slice(2);
-
-  return MENU.some(menu => menu[0] === current)
-    ? current
-    : 'dashboard';
-};
-
-
-/* 3. INISIAL ADMIN */
-const initials = () => {
-  return esc(
-    DB.admin.nama
-      .split(/\s+/)
-      .map(word => word[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase()
-  );
-};
-
-
-/* 4. HEADER DAN SIDEBAR */
-function chrome() {
-  const current = route();
-
-  const unread = DB.notif.filter(
-    item => !item.baca
-  ).length;
-
-  // Sidebar
-  $('#nav').innerHTML = MENU.map(menu => `
-    <a href="#/${menu[0]}"
-       class="${menu[0] === current ? 'active' : ''}">
-      ${icon(menu[2])}
-      ${menu[1]}
-    </a>
-  `).join('');
-
-  // Identitas sistem
-  $('#brandName').textContent = DB.settings.namaSistem;
-  $('#brandSchool').textContent = DB.settings.sekolah;
-
-  // Tombol header
-  $('#menuBtn').innerHTML = icon('menu');
-  $('#searchIcon').innerHTML = icon('search');
-
-  // Notifikasi
-  $('#notifBtn').innerHTML =
-    icon('bell') +
-    (unread ? `<span class="dot">${unread}</span>` : '');
-
-  $('#notifMenu').innerHTML =
-    DB.notif.map((item, index) => `
-      <a href="${item.h}" data-notif="${index}">
-        ${item.baca
-          ? esc(item.t)
-          : `<b>${esc(item.t)}</b>`
-        }
-      </a>
-    `).join('') +
-    '<button class="item" data-act="readAll">Tandai semua dibaca</button>';
-
-  // Profil admin
-  $('#profileBtn').innerHTML = `
-    <span class="avatar">${initials()}</span>
-    <span>
-      <b>${esc(DB.admin.nama)}</b>
-      <small>${esc(DB.admin.jabatan)}</small>
-    </span>
-  `;
-
-  $('#profileMenu').innerHTML = `
-    <a href="#/profil">Profil Admin</a>
-    <a href="#/pengaturan">Pengaturan Sistem</a>
-    <button class="item" data-act="logout">Keluar</button>
-  `;
+;
+/* Navigasi (hash router), header, dan event global */
+const MENU=[['dashboard','Dashboard','home'],['siswa','Data Siswa','users'],['mapel','Mata Pelajaran','book'],['soal','Bank Soal','bank'],['paket','Paket Ujian','pack'],['jadwal','Jadwal Ujian','cal'],['hasil','Hasil Ujian','chart'],['laporan','Laporan','file'],['pengawas','Penugasan Pengawas','users'],['pengaturan','Pengaturan Sistem','gear'],['profil','Profil Admin','user']];
+const route=()=>{const r=location.hash.slice(2);return MENU.some(m=>m[0]===r)?r:'dashboard'};
+const initials=()=>esc(DB.admin.nama.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase());
+function chrome(){
+  const r=route(),n=DB.notif.filter(x=>!x.baca).length;
+  $('#nav').innerHTML=MENU.map(m=>`<a href="#/${m[0]}" class="${m[0]===r?'active':''}">${icon(m[2])}${m[1]}</a>`).join('');
+  $('#brandName').textContent=DB.settings.namaSistem;$('#brandSchool').textContent=DB.settings.sekolah;
+  $('#menuBtn').innerHTML=icon('menu');$('#searchIcon').innerHTML=icon('search');
+  $('#notifBtn').innerHTML=icon('bell')+(n?`<span class="dot">${n}</span>`:'');
+  $('#notifMenu').innerHTML=DB.notif.map((x,i)=>`<a href="${x.h}" data-notif="${i}">${x.baca?esc(x.t):'<b>'+esc(x.t)+'</b>'}</a>`).join('')+'<button class="item" data-act="readAll">Tandai semua dibaca</button>';
+  $('#profileBtn').innerHTML=`<span class="avatar">${initials()}</span><span><b>${esc(DB.admin.nama)}</b><small>${esc(DB.admin.jabatan)}</small></span>`;
+  $('#profileMenu').innerHTML='<a href="#/profil">Profil Admin</a><a href="#/pengaturan">Pengaturan Sistem</a><button class="item" data-act="logout">Keluar</button>';
 }
-
-
-/* 5. RENDER HALAMAN */
-function render() {
-  const current = route();
-
-  chrome();
-
-  $('#page').innerHTML = ROUTES[current]();
-
-  // Menjalankan fungsi tambahan halaman
-  ROUTES[current].after?.();
-
-  // Judul browser
-  const menu = MENU.find(item => item[0] === current);
-
-  document.title =
-    `${menu[1]} — ${DB.settings.namaSistem}`;
-}
-
-
-/* 6. SIMPAN DAN REFRESH */
-function done(message) {
-  if (save()) {
-    toast(message);
-  }
-
-  render();
-}
-
-
-/* 7. AKSI GLOBAL */
-ACT.go = page => {
-  location.hash = '#/' + page;
-};
-
-
-// Tandai semua notifikasi dibaca
-ACT.readAll = () => {
-  DB.notif.forEach(item => {
-    item.baca = true;
-  });
-
-  save();
-  chrome();
-};
-
-
-// Keluar dari portal
-ACT.logout = () => {
-  confirmBox(
-    'Keluar dari portal admin?',
-    () => {
-      modal(
-        'Anda telah keluar (simulasi)',
-        '<p>Halaman login dan autentikasi memerlukan backend. Tekan Tutup untuk kembali.</p>'
-      );
-
-      return false;
-    },
-    'Keluar'
-  );
-};
-
-
-/* 8. DROPDOWN */
-const drops = except => {
-  $$('.drop').forEach(drop => {
-    if (drop !== except) {
-      drop.classList.remove('open');
-    }
-  });
-};
-
-
-/* 9. EVENT KLIK GLOBAL */
-document.addEventListener('click', event => {
-
-  // Menutup dropdown ketika klik di luar
-  if (!event.target.closest('.rel,.search')) {
-    drops();
-  }
-
-  const target = event.target.closest(
-    '[data-act],[data-page],[data-notif],' +
-    '#notifBtn,#profileBtn,#menuBtn,#overlay,#nav a'
-  );
-
-  if (!target) return;
-
-
-  // Dropdown notifikasi dan profil
-  if (
-    target.id === 'notifBtn' ||
-    target.id === 'profileBtn'
-  ) {
-    const dropdown = target.nextElementSibling;
-
-    drops(dropdown);
-    dropdown.classList.toggle('open');
-  }
-
-
-  // Tombol sidebar mobile
-  else if (target.id === 'menuBtn') {
-    document.body.classList.toggle('nav-open');
-  }
-
-
-  // Menutup sidebar
-  else if (
-    target.id === 'overlay' ||
-    target.closest('#nav')
-  ) {
-    document.body.classList.remove('nav-open');
-  }
-
-
-  // Navigasi halaman
-  else if (target.dataset.page) {
-    pages[target.dataset.page] =
-      +target.dataset.to;
-
-    render();
-  }
-
-
-  // Membaca notifikasi
-  else if (target.dataset.notif !== undefined) {
-    DB.notif[target.dataset.notif].baca = true;
-
-    save();
-    drops();
-
-    setTimeout(chrome);
-  }
-
-
-  // Menjalankan aksi
-  else {
-    drops();
-
-    const action = ACT[target.dataset.act];
-
-    if (action) {
-      action(target.dataset.id);
-    }
-  }
-
+function render(){const r=route();chrome();$('#page').innerHTML=ROUTES[r]();ROUTES[r].after?.();document.title=`${MENU.find(m=>m[0]===r)[1]} — ${DB.settings.namaSistem}`}
+function done(msg){if(save())toast(msg);render()}
+ACT.go=r=>location.hash='#/'+r;
+ACT.readAll=()=>{DB.notif.forEach(n=>n.baca=true);save();chrome()};
+ACT.logout=()=>confirmBox('Keluar dari portal admin?',()=>{modal('Anda telah keluar (simulasi)','<p>Halaman login dan autentikasi memerlukan backend. Tekan Tutup untuk kembali.</p>');return false},'Keluar');
+const drops=except=>$$('.drop').forEach(d=>d!==except&&d.classList.remove('open'));
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.rel,.search'))drops();
+  const t=e.target.closest('[data-act],[data-page],[data-notif],#notifBtn,#profileBtn,#menuBtn,#overlay,#nav a');
+  if(!t)return;
+  if(t.id==='notifBtn'||t.id==='profileBtn'){const d=t.nextElementSibling;drops(d);d.classList.toggle('open')}
+  else if(t.id==='menuBtn')document.body.classList.toggle('nav-open');
+  else if(t.id==='overlay'||t.closest('#nav'))document.body.classList.remove('nav-open');
+  else if(t.dataset.page){pages[t.dataset.page]=+t.dataset.to;render()}
+  else if(t.dataset.notif){DB.notif[t.dataset.notif].baca=true;save();drops();setTimeout(chrome)}
+  else{drops();ACT[t.dataset.act](t.dataset.id)}
 });
-
-
-/* 10. FILTER DAN PENCARIAN HALAMAN */
-function onFilter(event) {
-  const key = event.target.dataset.f;
-
-  if (!key || (F[key] || '') === event.target.value) {
-    return;
-  }
-
-  F[key] = event.target.value;
-
-  // Reset pagination
-  Object.keys(pages).forEach(page => {
-    pages[page] = 1;
-  });
-
-  const isSearch = event.target.type === 'search';
-
-  const position = isSearch
-    ? event.target.selectionStart
-    : 0;
-
-  render();
-
-  // Mengembalikan fokus input
-  const element = $(`[data-f="${key}"]`);
-
-  if (element) {
-    element.focus();
-
-    if (isSearch) {
-      element.setSelectionRange(position, position);
-    }
-  }
-}
-
-
-// Event filter
-$('#page').addEventListener('input', onFilter);
-$('#page').addEventListener('change', onFilter);
-
-
-/* 11. PENCARIAN GLOBAL */
-$('#globalSearch').addEventListener('input', event => {
-
-  const query = event.target.value
-    .trim()
-    .toLowerCase();
-
-  const box = $('#searchResults');
-
-  if (!query) {
-    box.classList.remove('open');
-    return;
-  }
-
-  const hit = text => text.toLowerCase().includes(query);
-
-  const results = [
-
-    // Menu
-    ...MENU
-      .filter(menu => hit(menu[1]))
-      .map(menu => [menu[1], 'Menu', menu[0]]),
-
-    // Siswa
-    ...DB.students
-      .filter(student => hit(student.nama + ' ' + student.nis))
-      .map(student => [
-        student.nama,
-        'Siswa',
-        'siswa',
-        'sq',
-        student.nis
-      ]),
-
-    // Mata pelajaran
-    ...DB.subjects
-      .filter(subject => hit(subject.nama))
-      .map(subject => [
-        subject.nama,
-        'Mata pelajaran',
-        'mapel',
-        'mq',
-        subject.nama
-      ]),
-
-    // Paket ujian
-    ...DB.packages
-      .filter(pkg => hit(pkg.nama))
-      .map(pkg => [
-        pkg.nama,
-        'Paket ujian',
-        'paket',
-        'pq',
-        pkg.nama
-      ]),
-
-    // Bank soal
-    ...DB.questions
-      .filter(question => hit(question.teks))
-      .map(question => [
-        question.teks,
-        'Soal',
-        'soal',
-        'qq',
-        question.teks
-      ])
-
-  ].slice(0, 10);
-
-
-  // Menampilkan hasil pencarian
-  box.innerHTML = results.map((item, index) => `
-    <button class="item" data-i="${index}">
-      ${esc(item[0])}
-      <small>${item[1]}</small>
-    </button>
-  `).join('') || '<div class="empty">Tidak ditemukan</div>';
-
-  box.classList.add('open');
-
-
-  // Aksi hasil pencarian
-  $$('button', box).forEach(button => {
-
-    button.onclick = () => {
-
-      const item = results[button.dataset.i];
-
-      // Filter berdasarkan hasil
-      if (item[3]) {
-        Object.keys(F)
-          .filter(key => key[0] === item[3][0])
-          .forEach(key => F[key] = '');
-
-        F[item[3]] = item[4];
-      }
-
-      box.classList.remove('open');
-      $('#globalSearch').value = '';
-
-      if (location.hash === '#/' + item[2]) {
-        render();
-      } else {
-        location.hash = '#/' + item[2];
-      }
-
-    };
-
-  });
-
-});
-
-
-/* 12. EVENT KEYBOARD */
-document.addEventListener('keydown', event => {
-
-  if (event.key === 'Escape') {
-    closeModal();
-    drops();
-
-    document.body.classList.remove('nav-open');
-  }
-
-});
-
-
-/* 13. PERUBAHAN ROUTE */
-addEventListener('hashchange', () => {
-
-  closeModal();
-
-  document.body.classList.remove('nav-open');
-
-  render();
-
-  scrollTo(0, 0);
-
-});
-
-
-/* 14. SINKRONISASI DATA ADMIN DAN SISWA */
-addEventListener('storage', event => {
-
-  if (event.key === KEY && event.newValue) {
-
-    try {
-      DB = JSON.parse(event.newValue);
-
-      closeModal();
-      render();
-
-    } catch (error) {
-      console.error('Gagal membaca sinkronisasi data:', error);
-    }
-
-  }
-
-});
-
-
-/* 15. TAMPILAN AWAL */
+function onFilter(e){const k=e.target.dataset.f;if(!k||(F[k]||'')===e.target.value)return;F[k]=e.target.value;Object.keys(pages).forEach(p=>pages[p]=1);const search=e.target.type==='search',pos=search?e.target.selectionStart:0;render();const el=$(`[data-f="${k}"]`);el.focus();if(search)el.setSelectionRange(pos,pos)}
+$('#page').addEventListener('input',onFilter);$('#page').addEventListener('change',onFilter);
+$('#globalSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=$('#searchResults');if(!q){box.classList.remove('open');return}
+  const hit=s=>s.toLowerCase().includes(q);
+  const r=[...MENU.filter(m=>hit(m[1])).map(m=>[m[1],'Menu',m[0]]),...DB.students.filter(s=>hit(s.nama+' '+s.nis)).map(s=>[s.nama,'Siswa','siswa','sq',s.nis]),...DB.subjects.filter(s=>hit(s.nama)).map(s=>[s.nama,'Mata pelajaran','mapel','mq',s.nama]),...DB.packages.filter(p=>hit(p.nama)).map(p=>[p.nama,'Paket ujian','paket','pq',p.nama]),...DB.questions.filter(s=>hit(s.teks)).map(s=>[s.teks,'Soal','soal','qq',s.teks])].slice(0,10);
+  box.innerHTML=r.map((x,i)=>`<button class="item" data-i="${i}">${esc(x[0])}<small>${x[1]}</small></button>`).join('')||'<div class="empty">Tidak ditemukan</div>';box.classList.add('open');
+  $$('button',box).forEach(b=>b.onclick=()=>{const x=r[b.dataset.i];if(x[3]){Object.keys(F).filter(k=>k[0]===x[3][0]).forEach(k=>F[k]='');F[x[3]]=x[4]}box.classList.remove('open');$('#globalSearch').value='';location.hash==='#/'+x[2]?render():location.hash='#/'+x[2]})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();drops();document.body.classList.remove('nav-open')}});
+addEventListener('hashchange',()=>{closeModal();document.body.classList.remove('nav-open');render();scrollTo(0,0)});
 render();
+/* Sinkronisasi dengan Portal Siswa di browser yang sama (mencegah hasil ujian tertimpa). */
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){DB=JSON.parse(e.newValue);closeModal();render()}});
+
 </script>
 </body>
 </html>
